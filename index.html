@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Absensi Karyawan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #1B365D; --accent: #005A9C; --sky: #60C1E5;
+      --bg: #F0F5FA; --card: #FFFFFF; --text: #1E293B; --muted: #64748B;
+      --ok: #0F766E; --ok-bg: #CCFBF1; --err: #B91C1C; --err-bg: #FEE2E2;
+      --border: #CBD5E1; --shadow: 0 10px 25px rgba(27,54,93,0.10);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; padding: 18px 20px; border-radius: 16px;
+      box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .hero h1 { margin: 0; font-size: 20px; }
+    .hero p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin: 10px 0 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    input[type="text"], select {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: #fff; color: var(--text);
+    }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .seg button {
+      padding: 11px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; font-weight: 700; color: var(--primary); cursor: pointer;
+    }
+    .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .meta { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; border: 1px solid #E2E8F0; }
+    .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.wait { background: #E0F2FE; color: #0369A1; }
+    video, img.preview {
+      width: 100%; border-radius: 12px; background: #0F172A; display: block;
+      aspect-ratio: 4/3; object-fit: cover; margin-top: 8px;
+    }
+    video { transform: scaleX(-1); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+    .btn-sec { background: #E2E8F0; color: var(--primary); }
+    .btn-install { background: var(--sky); color: #0F172A; display: none; }
+    .ios-tip {
+      display: none; background: #EFF6FF; border: 1px solid var(--sky);
+      color: var(--primary); padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; margin-bottom: 12px;
+    }
+    #statusMsg { margin-top: 10px; }
+    .name-list {
+      max-height: 180px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 10px; margin-top: 4px; background: #fff; display: none;
+    }
+    .name-item { padding: 10px 12px; border-bottom: 1px solid #F1F5F9; cursor: pointer; font-size: 14px; }
+    .name-item:hover { background: #E0F2FE; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="clockTitle">Absensi Kehadiran</h1>
+      <p id="clockSub">Memuat data karyawan...</p>
+    </div>
+
+    <button id="btnInstall" class="btn btn-install" style="margin-bottom:12px;">Install Aplikasi ke Layar Utama</button>
+    <div id="iosTip" class="ios-tip">
+      <strong>Install di iPhone:</strong> Ketuk ikon <strong>Bagikan (Share)</strong> di browser, lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.
+    </div>
+
+    <div class="card">
+      <label>Jenis Absensi</label>
+      <div class="seg">
+        <button type="button" id="btnMasuk" class="active" onclick="setJenis('MASUK')">MASUK</button>
+        <button type="button" id="btnPulang" onclick="setJenis('PULANG')">PULANG</button>
+      </div>
+
+      <label>Cari &amp; Pilih Nama</label>
+      <input type="text" id="searchNama" placeholder="Ketik nama Anda..." autocomplete="off" />
+      <div id="nameList" class="name-list"></div>
+      <div id="empMeta" class="meta hide"></div>
+
+      <label>Lokasi Absensi (Sesuai Daftar)</label>
+      <select id="lokasiSelect" disabled>
+        <option value="">-- Pilih nama terlebih dahulu --</option>
+      </select>
+
+      <div id="gpsBox" class="badge wait">Mencari sinyal GPS...</div>
+      <button type="button" class="btn btn-sec" onclick="ambilGPS()">Perbarui Lokasi GPS</button>
+    </div>
+
+    <div class="card">
+      <label>Foto Selfie Langsung</label>
+      <video id="video" autoplay playsinline muted></video>
+      <img id="preview" class="preview hide" alt="Preview Selfie" />
+      <input type="file" id="fallbackCam" accept="image/*" capture="user" class="hide" />
+      <div class="seg" style="margin-top:8px;">
+        <button type="button" id="btnSnap" onclick="ambilFoto()">Ambil Foto</button>
+        <button type="button" id="btnRetake" onclick="ulangFoto()" disabled>Ulangi Foto</button>
+      </div>
+      <canvas id="canvas" class="hide"></canvas>
+
+      <button type="button" id="btnSubmit" class="btn btn-primary" onclick="kirimAbsen()" disabled>
+        Kirim Absensi
+      </button>
+      <div id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    const API_URL = window.APP_CONFIG.API_URL;
+    const RADIUS_MAX = window.APP_CONFIG.RADIUS_MAX || 100;
+
+    let masterSDM = [];
+    let masterLokasi = {};
+    let selectedEmp = null;
+    let jenisAbsen = 'MASUK';
+    let userPos = null;
+    let currentDist = null;
+    let photoBase64 = '';
+    let cameraReady = false;
+    let deferredPrompt = null;
+
+    // PWA Register & Install Prompts
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btnInstall').style.display = 'block';
+    });
+    document.getElementById('btnInstall').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('btnInstall').style.display = 'none';
+    });
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isIOS && !isStandalone) document.getElementById('iosTip').style.display = 'block';
+
+    // Jam Real-time
+    function updateClock() {
+      const now = new Date();
+      const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('clockTitle').textContent =
+        now.toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+      document.getElementById('clockSub').textContent = now.toLocaleDateString('id-ID', opts);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function norm(s) { return String(s || '').trim().toUpperCase(); }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371000, r = Math.PI / 180;
+      const dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function initApp() {
+      try {
+        const cached = localStorage.getItem('ABSENSI_MASTER');
+        if (cached) {
+          const d = JSON.parse(cached);
+          masterSDM = d.sdm || [];
+          masterLokasi = d.lokasi || {};
+        }
+        const data = await apiPost({ action: 'getMaster' });
+        if (data.ok) {
+          masterSDM = data.sdm;
+          masterLokasi = data.lokasi;
+          localStorage.setItem('ABSENSI_MASTER', JSON.stringify(data));
+        } else {
+          showStatus(data.error || 'Gagal memuat data karyawan.', 'err');
+        }
+      } catch (e) {
+        if (!masterSDM.length) showStatus('Tidak dapat terhubung ke server. Cek URL di config.js.', 'err');
+      }
+      startCamera();
+      ambilGPS();
+    }
+
+    function setJenis(j) {
+      jenisAbsen = j;
+      document.getElementById('btnMasuk').classList.toggle('active', j === 'MASUK');
+      document.getElementById('btnPulang').classList.toggle('active', j === 'PULANG');
+    }
+
+    // Pencarian nama (nyaman untuk 129 karyawan di HP)
+    const searchEl = document.getElementById('searchNama');
+    const listEl = document.getElementById('nameList');
+    searchEl.addEventListener('input', renderNameList);
+    searchEl.addEventListener('focus', renderNameList);
+
+    function renderNameList() {
+      const q = norm(searchEl.value);
+      const filtered = masterSDM.filter(s => norm(s.nama).includes(q)).slice(0, 30);
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="name-item">Nama tidak ditemukan</div>';
+      } else {
+        listEl.innerHTML = filtered.map(s =>
+          `<div class="name-item" data-nama="${esc(s.nama)}"><strong>${esc(s.nama)}</strong><br><small style="color:#64748B">${esc(s.posisi)} • ${esc(s.zone)}</small></div>`
+        ).join('');
+      }
+      listEl.style.display = 'block';
+    }
+
+    listEl.addEventListener('click', (e) => {
+      const item = e.target.closest('.name-item');
+      if (!item || !item.dataset.nama) return;
+      pilihKaryawan(item.dataset.nama);
+    });
+
+    function pilihKaryawan(nama) {
+      selectedEmp = masterSDM.find(s => s.nama === nama);
+      if (!selectedEmp) return;
+      searchEl.value = selectedEmp.nama;
+      listEl.style.display = 'none';
+
+      const meta = document.getElementById('empMeta');
+      meta.innerHTML = `<strong>${esc(selectedEmp.posisi)}</strong> | ${esc(selectedEmp.cabang)} (${esc(selectedEmp.zone)})`;
+      meta.classList.remove('hide');
+
+      const sel = document.getElementById('lokasiSelect');
+      sel.disabled = false;
+      sel.innerHTML = selectedEmp.lokasi.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+      if (selectedEmp.lokasi.length === 1) sel.selectedIndex = 0;
+      hitungJarak();
+    }
+
+    document.getElementById('lokasiSelect').addEventListener('change', hitungJarak);
+
+    function ambilGPS() {
+      const box = document.getElementById('gpsBox');
+      box.className = 'badge wait';
+      box.textContent = 'Mengambil koordinat GPS akurat...';
+      if (!navigator.geolocation) {
+        box.className = 'badge err';
+        box.textContent = 'Browser tidak mendukung GPS.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userPos = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            acc: Math.round(pos.coords.accuracy || 0)
+          };
+          hitungJarak();
+        },
+        (err) => {
+          box.className = 'badge err';
+          box.textContent = 'GPS gagal (' + err.message + '). Aktifkan izin lokasi di Chrome.';
+          updateSubmitState();
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    function hitungJarak() {
+      const box = document.getElementById('gpsBox');
+      const lokNama = document.getElementById('lokasiSelect').value;
+      if (!userPos) { updateSubmitState(); return; }
+      if (!lokNama) {
+        box.className = 'badge wait';
+        box.textContent = `GPS aktif (akurasi ±${userPos.acc} m). Pilih nama & lokasi.`;
+        currentDist = null;
+        updateSubmitState();
+        return;
+      }
+      const target = masterLokasi[norm(lokNama)];
+      if (!target) {
+        box.className = 'badge err';
+        box.textContent = `Koordinat "${lokNama}" belum ada di DATA_LOKASI.`;
+        currentDist = null;
+        updateSubmitState();
+        return;
+      }
+      currentDist = Math.round(haversine(userPos.lat, userPos.lng, target.lat, target.lng));
+      if (currentDist <= RADIUS_MAX) {
+        box.className = 'badge ok';
+        box.textContent = `Di dalam area! Jarak ${currentDist} m (maks ${RADIUS_MAX} m) • Akurasi ±${userPos.acc} m`;
+      } else {
+        box.className = 'badge err';
+        box.textContent = `Di luar area! Jarak ${currentDist} m (maks ${RADIUS_MAX} m) • Akurasi ±${userPos.acc} m`;
+      }
+      updateSubmitState();
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('video');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.classList.add('hide');
+        cameraReady = false;
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        cameraReady = true;
+      } catch (e) {
+        video.classList.add('hide');
+        cameraReady = false;
+      }
+    }
+
+    function prosesGambarKeBase64(drawFn, w, h) {
+      const maxW = 640;
+      const scale = Math.min(1, maxW / w);
+      const cw = Math.round(w * scale);
+      const ch = Math.round(h * scale);
+      const canvas = document.getElementById('canvas');
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      drawFn(ctx, cw, ch);
+
+      // Watermark waktu + nama + jarak
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgba(27,54,93,0.72)';
+      ctx.fillRect(0, ch - 46, cw, 46);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px sans-serif';
+      const nowStr = new Date().toLocaleString('id-ID', { hour12: false });
+      ctx.fillText(`${selectedEmp ? selectedEmp.nama : 'ABSENSI'} | ${jenisAbsen}`, 10, ch - 26);
+      ctx.font = '12px sans-serif';
+      const lokStr = document.getElementById('lokasiSelect').value || '-';
+      ctx.fillText(`${nowStr} | ${lokStr} (${currentDist !== null ? currentDist + 'm' : '-'})`, 10, ch - 9);
+
+      photoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      const preview = document.getElementById('preview');
+      preview.src = photoBase64;
+      preview.classList.remove('hide');
+      document.getElementById('video').classList.add('hide');
+      document.getElementById('btnSnap').disabled = true;
+      document.getElementById('btnRetake').disabled = false;
+      updateSubmitState();
+    }
+
+    function ambilFoto() {
+      if (!cameraReady) {
+        document.getElementById('fallbackCam').click();
+        return;
+      }
+      const video = document.getElementById('video');
+      prosesGambarKeBase64((ctx, cw, ch) => {
+        ctx.translate(cw, 0); ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, cw, ch);
+      }, video.videoWidth || 640, video.videoHeight || 480);
+    }
+
+    document.getElementById('fallbackCam').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        prosesGambarKeBase64((ctx, cw, ch) => ctx.drawImage(img, 0, 0, cw, ch), img.width, img.height);
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    function ulangFoto() {
+      photoBase64 = '';
+      document.getElementById('preview').classList.add('hide');
+      if (cameraReady) document.getElementById('video').classList.remove('hide');
+      document.getElementById('btnSnap').disabled = false;
+      document.getElementById('btnRetake').disabled = true;
+      updateSubmitState();
+    }
+
+    function updateSubmitState() {
+      const ok = selectedEmp && document.getElementById('lokasiSelect').value &&
+                 userPos && currentDist !== null && currentDist <= RADIUS_MAX && photoBase64;
+      document.getElementById('btnSubmit').disabled = !ok;
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('statusMsg');
+      el.className = 'badge ' + type;
+      el.textContent = msg;
+    }
+
+    async function kirimAbsen() {
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      showStatus('Mengunggah foto & memvalidasi lokasi...', 'wait');
+      try {
+        const res = await apiPost({
+          action: 'submitAbsen',
+          nama: selectedEmp.nama,
+          jenis: jenisAbsen,
+          lokasi: document.getElementById('lokasiSelect').value,
+          lat: userPos.lat,
+          lng: userPos.lng,
+          accuracy: userPos.acc,
+          photoBase64: photoBase64
+        });
+        if (res.ok) {
+          showStatus(`${res.message} (${res.tanggal} ${res.jam} • ${res.jarak} m)`, 'ok');
+          ulangFoto();
+        } else {
+          showStatus(res.error || 'Gagal menyimpan absensi.', 'err');
+        }
+      } catch (e) {
+        showStatus('Koneksi terputus saat mengirim. Silakan coba lagi.', 'err');
+      }
+      btn.textContent = 'Kirim Absensi';
+      updateSubmitState();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Absensi</title>
+  <style>
+    :root {
+      --primary: #1B365D; --accent: #005A9C; --sky: #60C1E5; --ice: #A0E0EF;
+      --bg: #F1F5F9; --card: #FFFFFF; --text: #0F172A; --muted: #64748B;
+      --border: #CBD5E1; --shadow: 0 8px 24px rgba(27,54,93,0.10);
+    }
+    body.dark {
+      --bg: #0B192C; --card: #13294B; --text: #F1F5F9; --muted: #A0E0EF;
+      --border: #1E4976; --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .login-box {
+      max-width: 380px; margin: 60px auto; background: var(--card);
+      padding: 26px; border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .login-box h2 { margin: 0 0 6px; color: var(--primary); }
+    body.dark .login-box h2 { color: var(--ice); }
+    input, select, button {
+      padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: 14px; background: var(--card); color: var(--text);
+    }
+    .btn { border: none; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-navy { background: var(--primary); color: #fff; }
+    .btn-sky { background: var(--sky); color: #0F172A; }
+    .btn-danger { background: #B91C1C; color: #fff; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: linear-gradient(135deg, #1B365D, #005A9C);
+      color: #fff; padding: 16px 20px; border-radius: 16px; box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: var(--shadow); border-left: 5px solid var(--accent); }
+    .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .card { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .filters label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .filters input, .filters select { width: 100%; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--primary); color: #fff; position: sticky; top: 0; }
+    a.link { color: var(--accent); font-weight: 700; text-decoration: none; }
+    body.dark a.link { color: var(--sky); }
+    .hide { display: none !important; }
+    .err { color: #B91C1C; font-size: 13px; margin-top: 8px; }
+    .note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-box">
+    <h2>Admin Absensi</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">Login memakai ID dan Password dari sheet DATA_ADMIN.</p>
+    <div style="margin-bottom:10px;">
+      <input type="text" id="adminId" placeholder="ID Admin" style="width:100%;" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <input type="password" id="adminPass" placeholder="Password" style="width:100%;" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">Masuk Dashboard</button>
+    <div id="loginErr" class="err"></div>
+  </div>
+
+  <div id="dashView" class="container hide">
+    <div class="topbar">
+      <div>
+        <h1>Dashboard Admin Absensi</h1>
+        <small id="adminInfo"></small>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sky" onclick="toggleTheme()">Mode Gelap/Terang</button>
+        <button class="btn btn-sky" onclick="downloadCSV()">Download CSV</button>
+        <button class="btn btn-danger" onclick="logoutAdmin()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filters">
+        <div><label>Dari Tanggal</label><input type="date" id="fFrom" /></div>
+        <div><label>Sampai Tanggal</label><input type="date" id="fTo" /></div>
+        <div>
+          <label>Jenis</label>
+          <select id="fJenis">
+            <option value="">SEMUA</option>
+            <option value="MASUK">MASUK</option>
+            <option value="PULANG">PULANG</option>
+          </select>
+        </div>
+        <div>
+          <label>Lokasi</label>
+          <select id="fLokasi"><option value="">SEMUA LOKASI</option></select>
+        </div>
+        <div><label>Cari Nama / Zone</label><input type="text" id="fSearch" placeholder="Ketik kata kunci..." /></div>
+        <div><button class="btn btn-navy" style="width:100%;" onclick="loadDashboard()">Muat Data</button></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Total SDM</div><div class="val" id="kSdm">0</div></div>
+      <div class="kpi"><div class="label">Total Log (Filter)</div><div class="val" id="kLog">0</div></div>
+      <div class="kpi"><div class="label">Absen Masuk</div><div class="val" id="kMasuk">0</div></div>
+      <div class="kpi"><div class="label">Absen Pulang</div><div class="val" id="kPulang">0</div></div>
+      <div class="kpi"><div class="label">Belum Absen Masuk</div><div class="val" id="kBelum">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" id="tabLog" onclick="switchTab('log')">Riwayat Absensi</button>
+        <button class="tab" id="tabBelum" onclick="switchTab('belum')">Belum Absen Masuk</button>
+      </div>
+      <div id="tableNote" class="note"></div>
+      <div class="table-wrap" id="panelLog">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Jam</th><th>Nama</th><th>Posisi</th><th>Zone</th>
+              <th>Jenis</th><th>Lokasi</th><th>Jarak (m)</th><th>Akurasi (m)</th><th>Foto</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyLog"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap hide" id="panelBelum">
+        <table>
+          <thead>
+            <tr><th>Nama</th><th>Posisi</th><th>Cabang</th><th>Zone</th><th>Lokasi Terdaftar</th></tr>
+          </thead>
+          <tbody id="tbodyBelum"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    const API_URL = window.APP_CONFIG.API_URL;
+    let token = sessionStorage.getItem('ADMIN_TOKEN') || '';
+    let allRows = [];
+    let allSDM = [];
+    let filteredRows = [];
+    let filteredBelum = [];
+    let activeTab = 'log';
+
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    document.getElementById('fFrom').value = today;
+    document.getElementById('fTo').value = today;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function toggleTheme() { document.body.classList.toggle('dark'); }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function loginAdmin() {
+      const errEl = document.getElementById('loginErr');
+      errEl.textContent = 'Memverifikasi...';
+      try {
+        const res = await apiPost({
+          action: 'adminLogin',
+          id: document.getElementById('adminId').value,
+          password: document.getElementById('adminPass').value
+        });
+        if (!res.ok) { errEl.textContent = res.error; return; }
+        token = res.token;
+        sessionStorage.setItem('ADMIN_TOKEN', token);
+        document.getElementById('adminPass').value = '';
+        errEl.textContent = '';
+        showDash();
+        loadDashboard();
+      } catch (e) {
+        errEl.textContent = 'Gagal terhubung ke server.';
+      }
+    }
+
+    document.getElementById('adminPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loginAdmin();
+    });
+
+    function showDash() {
+      document.getElementById('loginView').classList.add('hide');
+      document.getElementById('dashView').classList.remove('hide');
+    }
+    function showLogin() {
+      document.getElementById('dashView').classList.add('hide');
+      document.getElementById('loginView').classList.remove('hide');
+    }
+
+    async function logoutAdmin() {
+      try { await apiPost({ action: 'adminLogout', token }); } catch (e) {}
+      token = '';
+      sessionStorage.removeItem('ADMIN_TOKEN');
+      showLogin();
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await apiPost({
+          action: 'getDashboard',
+          token,
+          dateFrom: document.getElementById('fFrom').value,
+          dateTo: document.getElementById('fTo').value
+        });
+        if (res.unauthorized) {
+          sessionStorage.removeItem('ADMIN_TOKEN');
+          token = '';
+          showLogin();
+          document.getElementById('loginErr').textContent = res.error;
+          return;
+        }
+        if (!res.ok) { alert(res.error); return; }
+        document.getElementById('adminInfo').textContent = `Admin aktif: ${res.admin.nama} (${res.admin.id})`;
+        allRows = res.rows || [];
+        allSDM = res.sdm || [];
+
+        const fLok = document.getElementById('fLokasi');
+        const prevLok = fLok.value;
+        fLok.innerHTML = '<option value="">SEMUA LOKASI</option>' +
+          (res.lokasiList || []).map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+        fLok.value = prevLok;
+        applyFilter();
+      } catch (e) {
+        alert('Gagal memuat data dashboard.');
+      }
+    }
+
+    ['fJenis', 'fLokasi', 'fSearch'].forEach(id => {
+      document.getElementById(id).addEventListener('input', applyFilter);
+      document.getElementById(id).addEventListener('change', applyFilter);
+    });
+
+    function applyFilter() {
+      const jenis = document.getElementById('fJenis').value;
+      const lok = document.getElementById('fLokasi').value;
+      const q = document.getElementById('fSearch').value.trim().toUpperCase();
+
+      filteredRows = allRows.filter(r => {
+        if (jenis && r.jenis !== jenis) return false;
+        if (lok && r.lokasi !== lok) return false;
+        if (q && !(r.nama.toUpperCase().includes(q) || r.zone.toUpperCase().includes(q))) return false;
+        return true;
+      });
+
+      const masukSet = new Set(allRows.filter(r => r.jenis === 'MASUK').map(r => r.nama.toUpperCase()));
+      filteredBelum = allSDM.filter(s => {
+        if (masukSet.has(s.nama.toUpperCase())) return false;
+        if (lok && !s.lokasi.includes(lok)) return false;
+        if (q && !(s.nama.toUpperCase().includes(q) || s.zone.toUpperCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('kSdm').textContent = allSDM.length;
+      document.getElementById('kLog').textContent = filteredRows.length;
+      document.getElementById('kMasuk').textContent = filteredRows.filter(r => r.jenis === 'MASUK').length;
+      document.getElementById('kPulang').textContent = filteredRows.filter(r => r.jenis === 'PULANG').length;
+      document.getElementById('kBelum').textContent = filteredBelum.length;
+
+      // Batas tampilan 200 baris di browser agar ringan; Download CSV tetap mengekspor SEMUA baris filter
+      const shownLog = filteredRows.slice(0, 200);
+      document.getElementById('tbodyLog').innerHTML = shownLog.map(r => `
+        <tr>
+          <td>${esc(r.tanggal)}</td><td>${esc(r.jam)}</td><td><strong>${esc(r.nama)}</strong></td>
+          <td>${esc(r.posisi)}</td><td>${esc(r.zone)}</td><td>${esc(r.jenis)}</td>
+          <td>${esc(r.lokasi)}</td><td>${esc(r.jarak)}</td><td>${esc(r.akurasi)}</td>
+          <td><a class="link" href="${esc(r.foto)}" target="_blank" rel="noopener">Lihat Foto</a></td>
+        </tr>`).join('') || '<tr><td colspan="10">Tidak ada data.</td></tr>';
+
+      const shownBelum = filteredBelum.slice(0, 200);
+      document.getElementById('tbodyBelum').innerHTML = shownBelum.map(s => `
+        <tr>
+          <td><strong>${esc(s.nama)}</strong></td><td>${esc(s.posisi)}</td>
+          <td>${esc(s.cabang)}</td><td>${esc(s.zone)}</td><td>${esc(s.lokasi.join(' | '))}</td>
+        </tr>`).join('') || '<tr><td colspan="5">Semua karyawan sudah absen masuk pada rentang tanggal ini.</td></tr>';
+
+      updateNote();
+    }
+
+    function switchTab(t) {
+      activeTab = t;
+      document.getElementById('tabLog').classList.toggle('active', t === 'log');
+      document.getElementById('tabBelum').classList.toggle('active', t === 'belum');
+      document.getElementById('panelLog').classList.toggle('hide', t !== 'log');
+      document.getElementById('panelBelum').classList.toggle('hide', t !== 'belum');
+      updateNote();
+    }
+
+    function updateNote() {
+      const note = document.getElementById('tableNote');
+      if (activeTab === 'log') {
+        note.textContent = filteredRows.length > 200
+          ? `Menampilkan 200 dari ${filteredRows.length} baris (klik Download CSV untuk seluruh data).`
+          : `Menampilkan ${filteredRows.length} baris riwayat absensi.`;
+      } else {
+        note.textContent = `Menampilkan ${Math.min(filteredBelum.length, 200)} dari ${filteredBelum.length} karyawan yang belum absen masuk.`;
+      }
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadCSV() {
+      const from = document.getElementById('fFrom').value || 'awal';
+      const to = document.getElementById('fTo').value || 'akhir';
+      let lines = [], filename = '';
+
+      if (activeTab === 'log') {
+        if (!filteredRows.length) return alert('Tidak ada data absensi untuk diunduh.');
+        const headers = ['TIMESTAMP','TANGGAL','JAM','NAMA','POSISI','CABANG','ZONE_CODE','JENIS','LOKASI','LAT_USER','LNG_USER','JARAK_M','AKURASI_M','STATUS_RADIUS','LINK_FOTO'];
+        lines.push(headers.map(csvCell).join(','));
+        filteredRows.forEach(r => {
+          lines.push([r.timestamp,r.tanggal,r.jam,r.nama,r.posisi,r.cabang,r.zone,r.jenis,r.lokasi,r.lat,r.lng,r.jarak,r.akurasi,r.status,r.foto].map(csvCell).join(','));
+        });
+        filename = `absensi_${from}_sd_${to}.csv`;
+      } else {
+        if (!filteredBelum.length) return alert('Tidak ada data belum absen untuk diunduh.');
+        lines.push(['NAMA','POSISI','CABANG','ZONE_CODE','LOKASI_TERDAFTAR'].map(csvCell).join(','));
+        filteredBelum.forEach(s => {
+          lines.push([s.nama,s.posisi,s.cabang,s.zone,s.lokasi.join(' | ')].map(csvCell).join(','));
+        });
+        filename = `belum_absen_${from}_sd_${to}.csv`;
+      }
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    if (token) { showDash(); loadDashboard(); }
+  </script>
+</body>
+</html>
