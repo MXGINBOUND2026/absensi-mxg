@@ -14,6 +14,7 @@
       --primary: #1B365D; --accent: #005A9C; --sky: #60C1E5;
       --bg: #F0F5FA; --card: #FFFFFF; --text: #1E293B; --muted: #64748B;
       --ok: #0F766E; --ok-bg: #CCFBF1; --err: #B91C1C; --err-bg: #FEE2E2;
+      --warn: #92400E; --warn-bg: #FEF3C7;
       --border: #CBD5E1; --shadow: 0 10px 25px rgba(27,54,93,0.10);
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -41,10 +42,11 @@
       background: #fff; font-weight: 700; color: var(--primary); cursor: pointer;
     }
     .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .meta { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; border: 1px solid #E2E8F0; }
-    .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .meta { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; border: 1px solid #E2E8F0; line-height: 1.5; }
+    .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.4; }
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
     .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
     .badge.wait { background: #E0F2FE; color: #0369A1; }
     video, img.preview {
       width: 100%; border-radius: 12px; background: #0F172A; display: block;
@@ -58,13 +60,13 @@
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
     .btn-sec { background: #E2E8F0; color: var(--primary); }
+    .btn-warn { background: #D97706; color: #fff; }
     .btn-install { background: var(--sky); color: #0F172A; display: none; }
     .ios-tip {
       display: none; background: #EFF6FF; border: 1px solid var(--sky);
       color: var(--primary); padding: 10px 12px; border-radius: 12px;
       font-size: 13px; margin-bottom: 12px;
     }
-    #statusMsg { margin-top: 10px; }
     .name-list {
       max-height: 180px; overflow-y: auto; border: 1px solid var(--border);
       border-radius: 10px; margin-top: 4px; background: #fff; display: none;
@@ -72,6 +74,26 @@
     .name-item { padding: 10px 12px; border-bottom: 1px solid #F1F5F9; cursor: pointer; font-size: 14px; }
     .name-item:hover { background: #E0F2FE; }
     .hide { display: none !important; }
+
+    /* Modal Popup */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.62);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; z-index: 999;
+    }
+    .modal-card {
+      background: #fff; border-radius: 18px; padding: 22px; width: 100%;
+      max-width: 390px; box-shadow: 0 20px 40px rgba(0,0,0,0.28); text-align: center;
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 19px; color: var(--err); }
+    .modal-card h3.info { color: var(--primary); }
+    .modal-card p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--text); }
+    .modal-q { font-weight: 700; color: var(--primary); margin-bottom: 14px; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-btns button {
+      padding: 12px 10px; border: none; border-radius: 10px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -97,6 +119,8 @@
       <input type="text" id="searchNama" placeholder="Ketik nama Anda..." autocomplete="off" />
       <div id="nameList" class="name-list"></div>
       <div id="empMeta" class="meta hide"></div>
+      <div id="jadwalBox" class="badge wait hide"></div>
+      <div id="dupBox" class="badge err hide"></div>
 
       <label>Lokasi Absensi (Sesuai Daftar)</label>
       <select id="lokasiSelect" disabled>
@@ -118,10 +142,32 @@
       </div>
       <canvas id="canvas" class="hide"></canvas>
 
-      <button type="button" id="btnSubmit" class="btn btn-primary" onclick="kirimAbsen()" disabled>
+      <button type="button" id="btnSubmit" class="btn btn-primary" onclick="kirimAbsen(false)" disabled>
         Kirim Absensi
       </button>
       <div id="statusMsg"></div>
+    </div>
+  </div>
+
+  <!-- Pop-up Terlambat & Tanya Ganti Sift -->
+  <div id="lateModal" class="modal-bg hide">
+    <div class="modal-card">
+      <h3 id="lateTitle">Anda Terlambat 0 Menit !</h3>
+      <p id="lateSub"></p>
+      <div class="modal-q">Apakah Anda izin ganti sift?</div>
+      <div class="modal-btns">
+        <button type="button" style="background:#D97706;color:#fff;" onclick="pilihGantiSift()">Ya, Pindah Sift</button>
+        <button type="button" style="background:#1B365D;color:#fff;" onclick="lanjutAbsenTerlambat()">Tidak, Tetap Absen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Informasi Hubungi HC -->
+  <div id="shiftInfoModal" class="modal-bg hide">
+    <div class="modal-card">
+      <h3 class="info">Pergantian Sift</h3>
+      <p><strong>Hubungi HC untuk pergantian sift maks 30 menit sebelum sift terbaru untuk absen ulang.</strong></p>
+      <button type="button" class="btn btn-primary" onclick="tutupShiftInfo()">Mengerti</button>
     </div>
   </div>
 
@@ -133,6 +179,8 @@
     let masterSDM = [];
     let masterLokasi = {};
     let selectedEmp = null;
+    let statusHariIni = null;
+    let statusLoading = false;
     let jenisAbsen = 'MASUK';
     let userPos = null;
     let currentDist = null;
@@ -140,7 +188,6 @@
     let cameraReady = false;
     let deferredPrompt = null;
 
-    // PWA Register & Install Prompts
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -160,7 +207,6 @@
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
     if (isIOS && !isStandalone) document.getElementById('iosTip').style.display = 'block';
 
-    // Jam Real-time
     function updateClock() {
       const now = new Date();
       const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
@@ -171,7 +217,7 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    function norm(s) { return String(s || '').trim().toUpperCase(); }
+    function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
@@ -218,9 +264,9 @@
       jenisAbsen = j;
       document.getElementById('btnMasuk').classList.toggle('active', j === 'MASUK');
       document.getElementById('btnPulang').classList.toggle('active', j === 'PULANG');
+      renderStatusHariIni();
     }
 
-    // Pencarian nama (nyaman untuk 129 karyawan di HP)
     const searchEl = document.getElementById('searchNama');
     const listEl = document.getElementById('nameList');
     searchEl.addEventListener('input', renderNameList);
@@ -250,6 +296,8 @@
       if (!selectedEmp) return;
       searchEl.value = selectedEmp.nama;
       listEl.style.display = 'none';
+      document.getElementById('statusMsg').textContent = '';
+      document.getElementById('statusMsg').className = '';
 
       const meta = document.getElementById('empMeta');
       meta.innerHTML = `<strong>${esc(selectedEmp.posisi)}</strong> | ${esc(selectedEmp.cabang)} (${esc(selectedEmp.zone)})`;
@@ -259,7 +307,76 @@
       sel.disabled = false;
       sel.innerHTML = selectedEmp.lokasi.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
       if (selectedEmp.lokasi.length === 1) sel.selectedIndex = 0;
+
       hitungJarak();
+      muatStatusHariIni(selectedEmp.nama);
+    }
+
+    async function muatStatusHariIni(nama) {
+      statusHariIni = null;
+      statusLoading = true;
+      const jBox = document.getElementById('jadwalBox');
+      const dBox = document.getElementById('dupBox');
+      jBox.className = 'badge wait';
+      jBox.textContent = 'Memeriksa jadwal & riwayat absen hari ini...';
+      jBox.classList.remove('hide');
+      dBox.classList.add('hide');
+      updateSubmitState();
+
+      try {
+        const res = await apiPost({ action: 'getStatusHariIni', nama: nama });
+        if (!selectedEmp || selectedEmp.nama !== nama) return;
+        statusLoading = false;
+        if (res.ok) {
+          statusHariIni = res;
+          renderStatusHariIni();
+        } else {
+          jBox.className = 'badge warn';
+          jBox.textContent = res.error || 'Gagal memeriksa jadwal hari ini.';
+        }
+      } catch (e) {
+        statusLoading = false;
+        jBox.className = 'badge warn';
+        jBox.textContent = 'Gagal memuat jadwal dari server. Validasi tetap dijalankan saat kirim.';
+      }
+      updateSubmitState();
+    }
+
+    function renderStatusHariIni() {
+      const jBox = document.getElementById('jadwalBox');
+      const dBox = document.getElementById('dupBox');
+      if (!statusHariIni) { updateSubmitState(); return; }
+
+      const j = statusHariIni.jadwal || {};
+      const log = statusHariIni.logHariIni || {};
+      const infoLog = `Masuk: ${log.masuk ? log.masuk : 'Belum'} | Pulang: ${log.pulang ? log.pulang : 'Belum'}`;
+
+      if (j.code === 'KERJA') {
+        if (jenisAbsen === 'MASUK' && statusHariIni.terlambatMenit > 0) {
+          jBox.className = 'badge warn';
+          jBox.innerHTML = `Jadwal Masuk: <strong>${esc(j.jam)} WIB</strong> — Terlambat <strong>${statusHariIni.terlambatMenit} menit</strong><br><small>${esc(infoLog)}</small>`;
+        } else {
+          jBox.className = 'badge ok';
+          jBox.innerHTML = `Jadwal Masuk: <strong>${esc(j.jam)} WIB</strong><br><small>${esc(infoLog)}</small>`;
+        }
+      } else if (['L', 'S', 'C'].includes(j.code)) {
+        jBox.className = 'badge warn';
+        jBox.innerHTML = `Status Jadwal Hari Ini: <strong>${esc(j.label)}</strong><br><small>${esc(infoLog)}</small>`;
+      } else {
+        jBox.className = 'badge wait';
+        jBox.innerHTML = `Jadwal Hari Ini: <strong>${esc(j.label || '-')}</strong><br><small>${esc(infoLog)}</small>`;
+      }
+      jBox.classList.remove('hide');
+
+      const sudahAbsen = (jenisAbsen === 'MASUK' && log.masuk) || (jenisAbsen === 'PULANG' && log.pulang);
+      if (sudahAbsen) {
+        const jamCatat = jenisAbsen === 'MASUK' ? log.masuk : log.pulang;
+        dBox.textContent = `Anda sudah absen ${jenisAbsen} hari ini pukul ${jamCatat}. Pengisian hanya diperbolehkan 1 kali sehari.`;
+        dBox.classList.remove('hide');
+      } else {
+        dBox.classList.add('hide');
+      }
+      updateSubmitState();
     }
 
     document.getElementById('lokasiSelect').addEventListener('change', hitungJarak);
@@ -351,7 +468,6 @@
       const ctx = canvas.getContext('2d');
       drawFn(ctx, cw, ch);
 
-      // Watermark waktu + nama + jarak
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(27,54,93,0.72)';
       ctx.fillRect(0, ch - 46, cw, 46);
@@ -405,8 +521,15 @@
       updateSubmitState();
     }
 
+    function isSudahAbsenSaatIni() {
+      if (!statusHariIni || !statusHariIni.logHariIni) return false;
+      return (jenisAbsen === 'MASUK' && !!statusHariIni.logHariIni.masuk) ||
+             (jenisAbsen === 'PULANG' && !!statusHariIni.logHariIni.pulang);
+    }
+
     function updateSubmitState() {
-      const ok = selectedEmp && document.getElementById('lokasiSelect').value &&
+      const ok = selectedEmp && !statusLoading && !isSudahAbsenSaatIni() &&
+                 document.getElementById('lokasiSelect').value &&
                  userPos && currentDist !== null && currentDist <= RADIUS_MAX && photoBase64;
       document.getElementById('btnSubmit').disabled = !ok;
     }
@@ -417,11 +540,32 @@
       el.textContent = msg;
     }
 
-    async function kirimAbsen() {
+    function bukaModalTerlambat(menit, jadwal) {
+      document.getElementById('lateTitle').textContent = `Anda Terlambat ${menit} Menit !`;
+      document.getElementById('lateSub').textContent = jadwal ? `Jadwal masuk Anda hari ini pukul ${jadwal} WIB.` : '';
+      document.getElementById('lateModal').classList.remove('hide');
+    }
+
+    function pilihGantiSift() {
+      document.getElementById('lateModal').classList.add('hide');
+      document.getElementById('shiftInfoModal').classList.remove('hide');
+      showStatus('Hubungi HC untuk pergantian sift maks 30 menit sebelum sift terbaru untuk absen ulang.', 'warn');
+    }
+
+    function tutupShiftInfo() {
+      document.getElementById('shiftInfoModal').classList.add('hide');
+    }
+
+    function lanjutAbsenTerlambat() {
+      document.getElementById('lateModal').classList.add('hide');
+      kirimAbsen(true);
+    }
+
+    async function kirimAbsen(konfirmasiTerlambat) {
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
-      btn.textContent = 'Mengirim...';
-      showStatus('Mengunggah foto & memvalidasi lokasi...', 'wait');
+      btn.textContent = 'Memeriksa & Mengirim...';
+      showStatus('Memvalidasi jadwal, kuota harian, lokasi & mengunggah foto...', 'wait');
       try {
         const res = await apiPost({
           action: 'submitAbsen',
@@ -431,13 +575,25 @@
           lat: userPos.lat,
           lng: userPos.lng,
           accuracy: userPos.acc,
-          photoBase64: photoBase64
+          photoBase64: photoBase64,
+          konfirmasiTerlambat: konfirmasiTerlambat === true
         });
-        if (res.ok) {
-          showStatus(`${res.message} (${res.tanggal} ${res.jam} • ${res.jarak} m)`, 'ok');
+
+        if (res.needShiftConfirm) {
+          document.getElementById('statusMsg').textContent = '';
+          document.getElementById('statusMsg').className = '';
+          bukaModalTerlambat(res.menitTerlambat, res.jadwal);
+        } else if (res.ok) {
+          const infoTelat = res.terlambatMenit > 0 ? ` • Terlambat ${res.terlambatMenit} menit` : '';
+          showStatus(`${res.message} (${res.tanggal} ${res.jam} • ${res.jarak} m${infoTelat})`, 'ok');
+          if (!statusHariIni) statusHariIni = { jadwal: {}, logHariIni: {} };
+          if (jenisAbsen === 'MASUK') statusHariIni.logHariIni.masuk = res.jam;
+          if (jenisAbsen === 'PULANG') statusHariIni.logHariIni.pulang = res.jam;
           ulangFoto();
+          renderStatusHariIni();
         } else {
           showStatus(res.error || 'Gagal menyimpan absensi.', 'err');
+          if (res.duplicate) muatStatusHariIni(selectedEmp.nama);
         }
       } catch (e) {
         showStatus('Koneksi terputus saat mengirim. Silakan coba lagi.', 'err');
