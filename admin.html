@@ -9,14 +9,20 @@
       --primary: #1B365D; --accent: #005A9C; --sky: #60C1E5; --ice: #A0E0EF;
       --bg: #F1F5F9; --card: #FFFFFF; --text: #0F172A; --muted: #64748B;
       --border: #CBD5E1; --shadow: 0 8px 24px rgba(27,54,93,0.10);
+      --danger: #B91C1C; --danger-bg: #FEE2E2; --danger-row: #FFF5F5;
+      --ok: #0F766E; --ok-bg: #CCFBF1;
+      --warn: #92400E; --warn-bg: #FEF3C7;
     }
     body.dark {
       --bg: #0B192C; --card: #13294B; --text: #F1F5F9; --muted: #A0E0EF;
       --border: #1E4976; --shadow: 0 8px 24px rgba(0,0,0,0.35);
+      --danger-bg: rgba(239,68,68,0.22); --danger-row: rgba(239,68,68,0.10);
+      --ok-bg: rgba(20,184,166,0.22);
+      --warn-bg: rgba(245,158,11,0.22);
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1280px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
     .login-box {
       max-width: 380px; margin: 60px auto; background: var(--card);
       padding: 26px; border-radius: 16px; box-shadow: var(--shadow);
@@ -31,7 +37,7 @@
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-navy { background: var(--primary); color: #fff; }
     .btn-sky { background: var(--sky); color: #0F172A; }
-    .btn-danger { background: #B91C1C; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; background: linear-gradient(135deg, #1B365D, #005A9C);
@@ -39,31 +45,95 @@
       margin-bottom: 16px;
     }
     .topbar h1 { margin: 0; font-size: 20px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: var(--shadow); border-left: 5px solid var(--accent); }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: var(--danger-bg); color: #7F1D1D;
+      border: 1.5px solid #EF4444; border-left: 6px solid var(--danger);
+      padding: 13px 16px; border-radius: 14px; box-shadow: var(--shadow);
+      margin-bottom: 16px; font-size: 13.5px; line-height: 1.45;
+    }
+    body.dark .alert-banner { color: #FECACA; }
+    .alert-banner strong { font-size: 14px; }
+    .alert-banner small { display: block; opacity: 0.9; margin-top: 2px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--card); padding: 15px; border-radius: 14px;
+      box-shadow: var(--shadow); border-left: 5px solid var(--accent);
+    }
     .kpi.warn { border-left-color: #D97706; }
-    .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi .val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .kpi.danger { border-left-color: var(--danger); cursor: pointer; }
+    .kpi.danger:hover { filter: brightness(0.98); }
+    .kpi.ok { border-left-color: var(--ok); }
+    .kpi .label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 23px; font-weight: 800; margin-top: 6px; }
+    .kpi.danger .val { color: var(--danger); }
+    body.dark .kpi.danger .val { color: #FCA5A5; }
+
     .card { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 16px; }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
     .filters label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     .filters input, .filters select { width: 100%; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .tab { padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab .tab-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+      background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+    }
+
+    .rekap-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: 10px;
+      background: rgba(96,193,229,0.10); border: 1px solid var(--border); font-size: 13px;
+    }
+    .rekap-controls label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+    .rekap-controls input[type="number"] { width: 72px; padding: 6px 8px; font-weight: 700; }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: var(--primary); color: #fff; position: sticky; top: 0; }
-    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .pill.late { background: #FEE2E2; color: #B91C1C; }
-    .pill.ontime { background: #CCFBF1; color: #0F766E; }
-    .pill.other { background: #FEF3C7; color: #92400E; }
+    tr.row-short { background: var(--danger-row); }
+
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .pill.late, .pill.short { background: var(--danger-bg); color: var(--danger); }
+    body.dark .pill.late, body.dark .pill.short { color: #FCA5A5; }
+    .pill.ontime { background: var(--ok-bg); color: var(--ok); }
+    body.dark .pill.ontime { color: #5EEAD4; }
+    .pill.other { background: var(--warn-bg); color: var(--warn); }
+    body.dark .pill.other { color: #FCD34D; }
+    .dur-sub { font-size: 11.5px; color: var(--muted); }
+    .deficit { color: var(--danger); font-weight: 800; }
+    body.dark .deficit { color: #FCA5A5; }
+    .surplus { color: var(--ok); font-weight: 700; }
+    body.dark .surplus { color: #5EEAD4; }
+
     a.link { color: var(--accent); font-weight: 700; text-decoration: none; }
     body.dark a.link { color: var(--sky); }
     .hide { display: none !important; }
-    .err { color: #B91C1C; font-size: 13px; margin-top: 8px; }
+    .err { color: var(--danger); font-size: 13px; margin-top: 8px; }
     .note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+    /* Modal Alert */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal-card {
+      background: var(--card); color: var(--text); border-radius: 16px;
+      padding: 20px; width: 100%; max-width: 680px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35); border-top: 6px solid var(--danger);
+    }
+    .modal-card h3 { margin: 0 0 6px; color: var(--danger); font-size: 19px; }
+    body.dark .modal-card h3 { color: #FCA5A5; }
+    .modal-card p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; }
+    .modal-table-wrap { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -89,6 +159,15 @@
       </div>
     </div>
 
+    <!-- Banner Peringatan Jam Kerja Mingguan -->
+    <div id="alertBanner" class="alert-banner hide">
+      <div>
+        <strong id="alertTitle">Peringatan Jam Kerja Kurang!</strong>
+        <span id="alertBody"></span>
+      </div>
+      <button class="btn btn-danger" onclick="bukaRekapKurang()">Lihat Detail</button>
+    </div>
+
     <div class="card">
       <div class="filters">
         <div><label>Dari Tanggal</label><input type="date" id="fFrom" /></div>
@@ -106,7 +185,7 @@
           <select id="fLokasi"><option value="">SEMUA LOKASI</option></select>
         </div>
         <div><label>Cari Nama / Zone</label><input type="text" id="fSearch" placeholder="Ketik kata kunci..." /></div>
-        <div><button class="btn btn-navy" style="width:100%;" onclick="loadDashboard()">Muat Data</button></div>
+        <div><button class="btn btn-navy" style="width:100%;" onclick="loadDashboard(true)">Muat Data</button></div>
       </div>
     </div>
 
@@ -117,26 +196,54 @@
       <div class="kpi"><div class="label">Absen Pulang</div><div class="val" id="kPulang">0</div></div>
       <div class="kpi warn"><div class="label">Terlambat</div><div class="val" id="kTelat">0</div></div>
       <div class="kpi"><div class="label">Belum Absen Masuk</div><div class="val" id="kBelum">0</div></div>
+      <div class="kpi ok"><div class="label">Total Jam (Filter)</div><div class="val" id="kJamFilter">0j 0m</div></div>
+      <div class="kpi danger" onclick="bukaRekapKurang()" title="Klik untuk membuka Rekap Jam Mingguan">
+        <div class="label" id="kKurangLabel">Kurang &lt;40 Jam/Mgg</div>
+        <div class="val" id="kKurang">0</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="tabs">
         <button class="tab active" id="tabLog" onclick="switchTab('log')">Riwayat Absensi</button>
         <button class="tab" id="tabBelum" onclick="switchTab('belum')">Belum Absen Masuk</button>
+        <button class="tab" id="tabRekap" onclick="switchTab('rekap')">
+          Rekap Jam Mingguan
+          <span id="tabRekapBadge" class="tab-badge hide">0</span>
+        </button>
       </div>
+
+      <div id="rekapControls" class="rekap-controls hide">
+        <label>
+          Min. Jam / Minggu:
+          <input type="number" id="fMinHours" value="40" min="1" max="168" step="0.5" />
+          jam
+        </label>
+        <label>
+          <input type="checkbox" id="fOnlyShort" />
+          Hanya yang kurang dari target
+        </label>
+        <label>
+          <input type="checkbox" id="fIncludeZero" />
+          Sertakan karyawan tanpa log (0 jam)
+        </label>
+      </div>
+
       <div id="tableNote" class="note"></div>
+
       <div class="table-wrap" id="panelLog">
         <table>
           <thead>
             <tr>
               <th>Tanggal</th><th>Jam</th><th>Nama</th><th>Posisi</th><th>Zone</th>
               <th>Jenis</th><th>Jadwal</th><th>Status</th><th>Telat (m)</th>
-              <th>Lokasi</th><th>Jarak (m)</th><th>Akurasi (m)</th><th>Foto</th>
+              <th>Jam Kerja</th><th>Lokasi</th><th>Jarak (m)</th><th>Akurasi (m)</th><th>Foto</th>
             </tr>
           </thead>
           <tbody id="tbodyLog"></tbody>
         </table>
       </div>
+
       <div class="table-wrap hide" id="panelBelum">
         <table>
           <thead>
@@ -145,25 +252,295 @@
           <tbody id="tbodyBelum"></tbody>
         </table>
       </div>
+
+      <div class="table-wrap hide" id="panelRekap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode Minggu (Sen–Min)</th><th>Nama</th><th>Posisi</th><th>Zone</th>
+              <th>Hari Masuk</th><th>Sesi Lengkap</th><th>Belum Pulang</th>
+              <th>Total Jam Kerja</th><th>Kurang / Lebih</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRekap"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Alert Jam Kerja Kurang -->
+  <div id="alertModal" class="modal-bg hide" onclick="if(event.target===this)tutupAlertModal()">
+    <div class="modal-card">
+      <h3 id="modalTitle">Peringatan Jam Kerja Kurang!</h3>
+      <p id="modalSub"></p>
+      <div class="modal-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode Minggu</th><th>Nama</th><th>Total Jam</th><th>Kurang</th><th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="modalListBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-navy" onclick="tutupAlertModal(); bukaRekapKurang();">Lihat Rekap Mingguan</button>
+        <button class="btn btn-sky" onclick="tutupAlertModal()">Tutup</button>
+      </div>
     </div>
   </div>
 
   <script src="./config.js"></script>
   <script>
     const API_URL = window.APP_CONFIG.API_URL;
+    const DAY_MS = 86400000;
+    const MAX_SHIFT_MINUTES = 20 * 60; // Batas pasangan shift malam maks 20 jam
+
     let token = sessionStorage.getItem('ADMIN_TOKEN') || '';
-    let allRows = [], allSDM = [], filteredRows = [], filteredBelum = [];
+    let rawWeekRows = [];     // Semua log rentang minggu penuh + 1 hari buffer
+    let allRows = [];         // Log sesuai rentang filter Dari–Sampai tanggal
+    let allSDM = [];
+    let activeFrom = '';
+    let activeTo = '';
+    let targetWeeks = [];     // Daftar tanggal Senin untuk setiap minggu yang dicakup filter
+
+    let filteredRows = [];
+    let filteredBelum = [];
+    let filteredWeekly = [];
+    let shortWeeklyAll = [];  // Semua baris kurang jam (dipakai untuk badge/alert)
     let activeTab = 'log';
 
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
     document.getElementById('fFrom').value = today;
     document.getElementById('fTo').value = today;
 
+    function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
     function toggleTheme() { document.body.classList.toggle('dark'); }
 
+    // --- Utilitas Tanggal & Durasi (UTC-safe agar tidak geser zona waktu) ---
+    function parseDateUTC(dateStr) {
+      const s = String(dateStr || '').trim();
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+      m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+      return null;
+    }
+
+    function formatDateUTC(ms) {
+      const d = new Date(ms);
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateID(dateStr) {
+      const ms = parseDateUTC(dateStr);
+      if (ms === null) return String(dateStr || '-');
+      const d = new Date(ms);
+      return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+    }
+
+    function addDaysStr(dateStr, days) {
+      const ms = parseDateUTC(dateStr);
+      return ms === null ? dateStr : formatDateUTC(ms + days * DAY_MS);
+    }
+
+    function getWeekStartMonday(dateStr) {
+      const ms = parseDateUTC(dateStr);
+      if (ms === null) return '';
+      const day = new Date(ms).getUTCDay(); // 0=Minggu, 1=Senin, ..., 6=Sabtu
+      const diff = day === 0 ? -6 : 1 - day;
+      return formatDateUTC(ms + diff * DAY_MS);
+    }
+
+    function getTargetWeeks(fromStr, toStr) {
+      const startWk = getWeekStartMonday(fromStr);
+      const endWk = getWeekStartMonday(toStr);
+      if (!startWk || !endWk) return [];
+      const res = [];
+      let cur = parseDateUTC(startWk);
+      const end = parseDateUTC(endWk);
+      while (cur <= end) {
+        res.push(formatDateUTC(cur));
+        cur += 7 * DAY_MS;
+      }
+      return res;
+    }
+
+    function parseTimeToSeconds(timeStr) {
+      const s = String(timeStr || '').trim();
+      const m = s.match(/^(\d{1,2})[:\.](\d{2})(?:[:\.](\d{2}))?/);
+      if (!m) return null;
+      const hh = +m[1], mm = +m[2], ss = m[3] ? +m[3] : 0;
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+      return hh * 3600 + mm * 60 + ss;
+    }
+
+    function formatDurasi(menit) {
+      const abs = Math.abs(Math.round(menit || 0));
+      const j = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${j}j ${m}m`;
+    }
+
+    function formatJamDesimal(menit) {
+      return (Number(menit || 0) / 60).toFixed(2);
+    }
+
+    function getMinHours() {
+      const v = parseFloat(document.getElementById('fMinHours').value);
+      return !isNaN(v) && v > 0 ? v : 40;
+    }
+
+    // --- Pasangkan MASUK & PULANG secara kronologis per karyawan ---
+    function pairAttendanceSessions(rows) {
+      const byEmp = new Map();
+
+      rows.forEach((r) => {
+        const dMs = parseDateUTC(r.tanggal);
+        const tSec = parseTimeToSeconds(r.jam);
+        r._tsMs = (dMs !== null && tSec !== null) ? dMs + tSec * 1000 : null;
+        r._durasiMenit = null;
+        r._paired = false;
+        r._statusSesi = '';
+        r._pairInfo = '';
+        r._pairClock = '';
+
+        const key = norm(r.nama);
+        if (!byEmp.has(key)) byEmp.set(key, []);
+        byEmp.get(key).push(r);
+      });
+
+      byEmp.forEach((empRows) => {
+        empRows.sort((a, b) => {
+          const ta = a._tsMs !== null ? a._tsMs : 0;
+          const tb = b._tsMs !== null ? b._tsMs : 0;
+          if (ta !== tb) return ta - tb;
+          // Jika jam persis sama, dahulukan MASUK
+          return norm(a.jenis) === 'MASUK' ? -1 : 1;
+        });
+
+        let openMasuk = null;
+        for (const r of empRows) {
+          const jenis = norm(r.jenis);
+          if (jenis === 'MASUK') {
+            if (openMasuk) {
+              openMasuk._statusSesi = 'BELUM_PULANG';
+            }
+            openMasuk = r;
+          } else if (jenis === 'PULANG') {
+            if (openMasuk && openMasuk._tsMs !== null && r._tsMs !== null) {
+              const diffMin = Math.floor((r._tsMs - openMasuk._tsMs) / 60000);
+              if (diffMin >= 0 && diffMin <= MAX_SHIFT_MINUTES) {
+                r._durasiMenit = diffMin;
+                r._statusSesi = 'SELESAI';
+                const lintas = openMasuk.tanggal !== r.tanggal ? ' (+1 hr)' : '';
+                r._pairInfo = `${openMasuk.tanggal} ${openMasuk.jam} → ${r.tanggal} ${r.jam}${lintas}`;
+
+                openMasuk._paired = true;
+                openMasuk._durasiMenit = diffMin;
+                openMasuk._statusSesi = 'SELESAI';
+                openMasuk._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
+                openMasuk._pairInfo = r._pairInfo;
+                openMasuk = null;
+              } else {
+                openMasuk._statusSesi = 'BELUM_PULANG';
+                r._statusSesi = 'TANPA_MASUK';
+                openMasuk = null;
+              }
+            } else {
+              if (openMasuk) {
+                openMasuk._statusSesi = 'BELUM_PULANG';
+                openMasuk = null;
+              }
+              r._statusSesi = 'TANPA_MASUK';
+            }
+          }
+        }
+        if (openMasuk) {
+          openMasuk._statusSesi = 'BELUM_PULANG';
+        }
+      });
+    }
+
+    // --- Hitung Rekap Total Jam Mingguan (Senin–Minggu) ---
+    function buildWeeklySummary(includeZero) {
+      const targetWeekSet = new Set(targetWeeks);
+      const sdmMap = new Map();
+      allSDM.forEach((s) => sdmMap.set(norm(s.nama), s));
+
+      const map = new Map();
+      function getBucket(wk, empNameRaw, fallbackRow) {
+        const empKey = norm(empNameRaw);
+        const key = `${wk}|${empKey}`;
+        if (!map.has(key)) {
+          const sdm = sdmMap.get(empKey);
+          map.set(key, {
+            weekStart: wk,
+            weekEnd: addDaysStr(wk, 6),
+            nama: sdm ? sdm.nama : (fallbackRow ? fallbackRow.nama : empNameRaw),
+            posisi: sdm ? sdm.posisi : (fallbackRow ? fallbackRow.posisi : '-'),
+            cabang: sdm ? sdm.cabang : (fallbackRow ? fallbackRow.cabang : '-'),
+            zone: sdm ? sdm.zone : (fallbackRow ? fallbackRow.zone : '-'),
+            lokasiList: sdm ? sdm.lokasi : (fallbackRow && fallbackRow.lokasi ? [fallbackRow.lokasi] : []),
+            lokasiLogSet: new Set(),
+            hariMasukSet: new Set(),
+            sesiLengkap: 0,
+            belumPulang: 0,
+            tanpaMasuk: 0,
+            totalMenit: 0
+          });
+        }
+        return map.get(key);
+      }
+
+      rawWeekRows.forEach((r) => {
+        const wk = getWeekStartMonday(r.tanggal);
+        if (!wk || !targetWeekSet.has(wk)) return;
+        const jenis = norm(r.jenis);
+        if (jenis === 'MASUK') {
+          const b = getBucket(wk, r.nama, r);
+          b.hariMasukSet.add(r.tanggal);
+          if (r.lokasi) b.lokasiLogSet.add(r.lokasi);
+          if (r._paired && r._durasiMenit !== null) {
+            b.sesiLengkap += 1;
+            b.totalMenit += r._durasiMenit;
+          } else if (r._statusSesi === 'BELUM_PULANG') {
+            b.belumPulang += 1;
+          }
+        } else if (jenis === 'PULANG' && r._statusSesi === 'TANPA_MASUK') {
+          const b = getBucket(wk, r.nama, r);
+          if (r.lokasi) b.lokasiLogSet.add(r.lokasi);
+          b.tanpaMasuk += 1;
+        }
+      });
+
+      if (includeZero) {
+        targetWeeks.forEach((wk) => {
+          allSDM.forEach((s) => {
+            const key = `${wk}|${norm(s.nama)}`;
+            if (!map.has(key)) getBucket(wk, s.nama, null);
+          });
+        });
+      }
+
+      const list = Array.from(map.values()).map((b) => ({
+        ...b,
+        hariMasuk: b.hariMasukSet.size,
+        isOngoing: b.weekEnd >= today
+      }));
+
+      list.sort((a, b) => {
+        if (a.weekStart !== b.weekStart) return b.weekStart.localeCompare(a.weekStart);
+        if (a.totalMenit !== b.totalMenit) return a.totalMenit - b.totalMenit;
+        return a.nama.localeCompare(b.nama);
+      });
+      return list;
+    }
+
+    // --- API ---
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -188,7 +565,7 @@
         document.getElementById('adminPass').value = '';
         errEl.textContent = '';
         showDash();
-        loadDashboard();
+        loadDashboard(true);
       } catch (e) {
         errEl.textContent = 'Gagal terhubung ke server.';
       }
@@ -196,6 +573,9 @@
 
     document.getElementById('adminPass').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') loginAdmin();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') tutupAlertModal();
     });
 
     function showDash() {
@@ -214,13 +594,26 @@
       showLogin();
     }
 
-    async function loadDashboard() {
+    async function loadDashboard(showPopupAlert) {
+      const fFrom = document.getElementById('fFrom').value;
+      const fTo = document.getElementById('fTo').value;
+      if (!fFrom || !fTo) return alert('Isi Dari Tanggal dan Sampai Tanggal terlebih dahulu.');
+      if (fFrom > fTo) return alert('Dari Tanggal tidak boleh lebih besar dari Sampai Tanggal.');
+
+      activeFrom = fFrom;
+      activeTo = fTo;
+      targetWeeks = getTargetWeeks(fFrom, fTo);
+
+      // Tarik rentang minggu penuh (Senin–Minggu) + 1 hari buffer untuk shift malam
+      const fetchFrom = addDaysStr(getWeekStartMonday(fFrom), -1);
+      const fetchTo = addDaysStr(getWeekStartMonday(fTo), 7);
+
       try {
         const res = await apiPost({
           action: 'getDashboard',
           token,
-          dateFrom: document.getElementById('fFrom').value,
-          dateTo: document.getElementById('fTo').value
+          dateFrom: fetchFrom,
+          dateTo: fetchTo
         });
         if (res.unauthorized) {
           sessionStorage.removeItem('ADMIN_TOKEN');
@@ -230,24 +623,33 @@
           return;
         }
         if (!res.ok) { alert(res.error); return; }
+
         document.getElementById('adminInfo').textContent = `Admin aktif: ${res.admin.nama} (${res.admin.id})`;
-        allRows = res.rows || [];
+        rawWeekRows = res.rows || [];
         allSDM = res.sdm || [];
+
+        // Pasangkan masuk–pulang dari seluruh rentang minggu
+        pairAttendanceSessions(rawWeekRows);
+
+        // Baris tampilan harian/rentang filter
+        allRows = rawWeekRows.filter((r) => r.tanggal >= activeFrom && r.tanggal <= activeTo);
 
         const fLok = document.getElementById('fLokasi');
         const prevLok = fLok.value;
         fLok.innerHTML = '<option value="">SEMUA LOKASI</option>' +
           (res.lokasiList || []).map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
         fLok.value = prevLok;
-        applyFilter();
+
+        applyFilter(showPopupAlert === true);
       } catch (e) {
         alert('Gagal memuat data dashboard.');
       }
     }
 
-    ['fJenis', 'fLokasi', 'fSearch'].forEach(id => {
-      document.getElementById(id).addEventListener('input', applyFilter);
-      document.getElementById(id).addEventListener('change', applyFilter);
+    ['fJenis', 'fLokasi', 'fSearch', 'fMinHours', 'fOnlyShort', 'fIncludeZero'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => applyFilter(false));
+      el.addEventListener('change', () => applyFilter(false));
     });
 
     function statusBadge(st) {
@@ -259,11 +661,33 @@
       return `<span class="pill other">${esc(st)}</span>`;
     }
 
-    function applyFilter() {
+    function jamKerjaCell(r) {
+      const jenis = norm(r.jenis);
+      if (jenis === 'PULANG') {
+        if (r._statusSesi === 'SELESAI' && r._durasiMenit !== null) {
+          return `<span class="pill ontime" title="${esc(r._pairInfo)}">${esc(formatDurasi(r._durasiMenit))}</span>`;
+        }
+        return `<span class="pill other">Tanpa Masuk</span>`;
+      }
+      if (jenis === 'MASUK') {
+        if (r._paired && r._durasiMenit !== null) {
+          return `<span class="dur-sub" title="${esc(r._pairInfo)}">→ ${esc(r._pairClock)} (${esc(formatDurasi(r._durasiMenit))})</span>`;
+        }
+        return `<span class="pill other">Belum Pulang</span>`;
+      }
+      return '-';
+    }
+
+    function applyFilter(showPopupAlert) {
       const jenis = document.getElementById('fJenis').value;
       const lok = document.getElementById('fLokasi').value;
       const q = document.getElementById('fSearch').value.trim().toUpperCase();
+      const minHours = getMinHours();
+      const minMinutes = Math.round(minHours * 60);
+      const onlyShort = document.getElementById('fOnlyShort').checked;
+      const includeZero = document.getElementById('fIncludeZero').checked;
 
+      // 1. Filter Riwayat Absensi (dalam rentang Dari–Sampai)
       filteredRows = allRows.filter(r => {
         if (jenis && r.jenis !== jenis) return false;
         if (lok && r.lokasi !== lok) return false;
@@ -271,31 +695,69 @@
         return true;
       });
 
-      const masukSet = new Set(allRows.filter(r => r.jenis === 'MASUK').map(r => r.nama.toUpperCase()));
+      // 2. Filter Belum Absen Masuk (dalam rentang Dari–Sampai)
+      const masukSet = new Set(allRows.filter(r => norm(r.jenis) === 'MASUK').map(r => norm(r.nama)));
       filteredBelum = allSDM.filter(s => {
-        if (masukSet.has(s.nama.toUpperCase())) return false;
+        if (masukSet.has(norm(s.nama))) return false;
         if (lok && !s.lokasi.includes(lok)) return false;
         if (q && !(s.nama.toUpperCase().includes(q) || s.zone.toUpperCase().includes(q))) return false;
         return true;
       });
 
+      // 3. Rekap Jam Mingguan (Senin–Minggu)
+      const weeklyBase = buildWeeklySummary(includeZero).filter(w => {
+        if (lok && !w.lokasiList.includes(lok) && !w.lokasiLogSet.has(lok)) return false;
+        if (q && !(w.nama.toUpperCase().includes(q) || w.zone.toUpperCase().includes(q))) return false;
+        return true;
+      });
+
+      shortWeeklyAll = weeklyBase.filter(w => w.totalMenit < minMinutes);
+      filteredWeekly = onlyShort ? shortWeeklyAll : weeklyBase;
+
+      // 4. Total Jam Kerja pada baris filter (cegah hitung ganda saat JENIS=SEMUA)
+      let totalJamFilterMin = 0;
+      filteredRows.forEach(r => {
+        if (jenis === 'MASUK') {
+          if (r._paired && r._durasiMenit !== null) totalJamFilterMin += r._durasiMenit;
+        } else {
+          if (norm(r.jenis) === 'PULANG' && r._statusSesi === 'SELESAI' && r._durasiMenit !== null) {
+            totalJamFilterMin += r._durasiMenit;
+          }
+        }
+      });
+
+      // 5. KPI Cards
       document.getElementById('kSdm').textContent = allSDM.length;
       document.getElementById('kLog').textContent = filteredRows.length;
-      document.getElementById('kMasuk').textContent = filteredRows.filter(r => r.jenis === 'MASUK').length;
-      document.getElementById('kPulang').textContent = filteredRows.filter(r => r.jenis === 'PULANG').length;
+      document.getElementById('kMasuk').textContent = filteredRows.filter(r => norm(r.jenis) === 'MASUK').length;
+      document.getElementById('kPulang').textContent = filteredRows.filter(r => norm(r.jenis) === 'PULANG').length;
       document.getElementById('kTelat').textContent = filteredRows.filter(r => (r.statusKehadiran || '').includes('TERLAMBAT')).length;
       document.getElementById('kBelum').textContent = filteredBelum.length;
+      document.getElementById('kJamFilter').textContent = formatDurasi(totalJamFilterMin);
+      document.getElementById('kKurangLabel').textContent = `Kurang <${minHours} Jam/Mgg`;
+      document.getElementById('kKurang').textContent = shortWeeklyAll.length;
 
+      const badge = document.getElementById('tabRekapBadge');
+      if (shortWeeklyAll.length > 0) {
+        badge.textContent = shortWeeklyAll.length;
+        badge.classList.remove('hide');
+      } else {
+        badge.classList.add('hide');
+      }
+
+      // 6. Render Tabel Riwayat Absensi
       const shownLog = filteredRows.slice(0, 200);
       document.getElementById('tbodyLog').innerHTML = shownLog.map(r => `
         <tr>
           <td>${esc(r.tanggal)}</td><td>${esc(r.jam)}</td><td><strong>${esc(r.nama)}</strong></td>
           <td>${esc(r.posisi)}</td><td>${esc(r.zone)}</td><td>${esc(r.jenis)}</td>
           <td>${esc(r.jadwal || '-')}</td><td>${statusBadge(r.statusKehadiran)}</td><td>${esc(r.terlambatMenit || '0')}</td>
+          <td>${jamKerjaCell(r)}</td>
           <td>${esc(r.lokasi)}</td><td>${esc(r.jarak)}</td><td>${esc(r.akurasi)}</td>
           <td><a class="link" href="${esc(r.foto)}" target="_blank" rel="noopener">Lihat Foto</a></td>
-        </tr>`).join('') || '<tr><td colspan="13">Tidak ada data.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="14">Tidak ada data.</td></tr>';
 
+      // 7. Render Tabel Belum Absen Masuk
       const shownBelum = filteredBelum.slice(0, 200);
       document.getElementById('tbodyBelum').innerHTML = shownBelum.map(s => `
         <tr>
@@ -303,15 +765,108 @@
           <td>${esc(s.cabang)}</td><td>${esc(s.zone)}</td><td>${esc(s.lokasi.join(' | '))}</td>
         </tr>`).join('') || '<tr><td colspan="5">Semua karyawan sudah absen masuk pada rentang tanggal ini.</td></tr>';
 
+      // 8. Render Tabel Rekap Jam Mingguan
+      const shownRekap = filteredWeekly.slice(0, 300);
+      document.getElementById('tbodyRekap').innerHTML = shownRekap.map(w => {
+        const selisih = w.totalMenit - minMinutes;
+        const isShort = selisih < 0;
+        const periode = `${formatDateID(w.weekStart)} – ${formatDateID(w.weekEnd)}`;
+        const selisihHtml = isShort
+          ? `<span class="deficit">-${esc(formatDurasi(selisih))}</span>`
+          : `<span class="surplus">+${esc(formatDurasi(selisih))}</span>`;
+        const statusHtml = isShort
+          ? `<span class="pill short">KURANG JAM</span>`
+          : `<span class="pill ontime">MEMENUHI</span>`;
+        const noteOngoing = w.isOngoing ? `<div class="dur-sub">Minggu berjalan</div>` : '';
+        return `
+          <tr class="${isShort ? 'row-short' : ''}">
+            <td>${esc(periode)}${noteOngoing}</td>
+            <td><strong>${esc(w.nama)}</strong></td>
+            <td>${esc(w.posisi)}</td>
+            <td>${esc(w.zone)}</td>
+            <td>${w.hariMasuk} hr</td>
+            <td>${w.sesiLengkap}</td>
+            <td>${w.belumPulang > 0 ? `<span class="pill other">${w.belumPulang}</span>` : '0'}</td>
+            <td><strong>${esc(formatDurasi(w.totalMenit))}</strong> <span class="dur-sub">(${esc(formatJamDesimal(w.totalMenit))} j)</span></td>
+            <td>${selisihHtml}</td>
+            <td>${statusHtml}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="10">Tidak ada data rekap jam mingguan pada filter ini.</td></tr>`;
+
+      updateAlertUI(minHours, minMinutes, includeZero, showPopupAlert === true);
       updateNote();
+    }
+
+    function updateAlertUI(minHours, minMinutes, includeZero, openModal) {
+      const banner = document.getElementById('alertBanner');
+      if (shortWeeklyAll.length === 0) {
+        banner.classList.add('hide');
+        return;
+      }
+
+      const contoh = shortWeeklyAll.slice(0, 5)
+        .map(w => `${w.nama} (${formatDurasi(w.totalMenit)})`)
+        .join(', ');
+      const sisa = shortWeeklyAll.length > 5 ? `, dan ${shortWeeklyAll.length - 5} lainnya` : '';
+      const hasOngoing = shortWeeklyAll.some(w => w.isOngoing);
+      const cakupan = includeZero ? 'termasuk karyawan tanpa log (0 jam)' : 'dari karyawan yang memiliki log absensi';
+
+      document.getElementById('alertTitle').textContent =
+        `Alert: ${shortWeeklyAll.length} data karyawan memiliki jam kerja kurang dari ${minHours} jam/minggu!`;
+      document.getElementById('alertBody').innerHTML =
+        `<small>${esc(contoh + sisa)} — ${esc(cakupan)}.${hasOngoing ? ' (Catatan: sebagian minggu yang diperiksa masih berjalan.)' : ''}</small>`;
+      banner.classList.remove('hide');
+
+      if (openModal) {
+        document.getElementById('modalTitle').textContent =
+          `Peringatan: Jam Kerja < ${minHours} Jam/Minggu`;
+        document.getElementById('modalSub').textContent =
+          `Ditemukan ${shortWeeklyAll.length} catatan karyawan (${cakupan}) yang belum mencapai minimal ${minHours} jam pada minggu yang dicakup filter.` +
+          (hasOngoing ? ' Catatan: periode minggu yang masih berjalan dihitung dari log sementara sampai hari ini.' : '');
+
+        const previewRows = shortWeeklyAll.slice(0, 30);
+        document.getElementById('modalListBody').innerHTML = previewRows.map(w => {
+          const kurang = minMinutes - w.totalMenit;
+          const catParts = [];
+          if (w.belumPulang > 0) catParts.push(`${w.belumPulang} sesi belum pulang`);
+          if (w.tanpaMasuk > 0) catParts.push(`${w.tanpaMasuk} pulang tanpa masuk`);
+          if (w.hariMasuk === 0) catParts.push('Belum ada log');
+          const cat = catParts.length ? catParts.join(', ') : (w.isOngoing ? 'Minggu berjalan' : '-');
+          return `
+            <tr>
+              <td>${esc(formatDateID(w.weekStart))} – ${esc(formatDateID(w.weekEnd))}</td>
+              <td><strong>${esc(w.nama)}</strong></td>
+              <td>${esc(formatDurasi(w.totalMenit))}</td>
+              <td class="deficit">-${esc(formatDurasi(kurang))}</td>
+              <td>${esc(cat)}</td>
+            </tr>`;
+        }).join('') + (shortWeeklyAll.length > 30
+          ? `<tr><td colspan="5" style="color:var(--muted);">...dan ${shortWeeklyAll.length - 30} data lainnya. Klik "Lihat Rekap Mingguan" untuk daftar lengkap.</td></tr>`
+          : '');
+
+        document.getElementById('alertModal').classList.remove('hide');
+      }
+    }
+
+    function tutupAlertModal() {
+      document.getElementById('alertModal').classList.add('hide');
+    }
+
+    function bukaRekapKurang() {
+      document.getElementById('fOnlyShort').checked = true;
+      switchTab('rekap');
+      applyFilter(false);
     }
 
     function switchTab(t) {
       activeTab = t;
       document.getElementById('tabLog').classList.toggle('active', t === 'log');
       document.getElementById('tabBelum').classList.toggle('active', t === 'belum');
+      document.getElementById('tabRekap').classList.toggle('active', t === 'rekap');
       document.getElementById('panelLog').classList.toggle('hide', t !== 'log');
       document.getElementById('panelBelum').classList.toggle('hide', t !== 'belum');
+      document.getElementById('panelRekap').classList.toggle('hide', t !== 'rekap');
+      document.getElementById('rekapControls').classList.toggle('hide', t !== 'rekap');
       updateNote();
     }
 
@@ -319,10 +874,13 @@
       const note = document.getElementById('tableNote');
       if (activeTab === 'log') {
         note.textContent = filteredRows.length > 200
-          ? `Menampilkan 200 dari ${filteredRows.length} baris (klik Download CSV untuk seluruh data).`
-          : `Menampilkan ${filteredRows.length} baris riwayat absensi.`;
-      } else {
+          ? `Menampilkan 200 dari ${filteredRows.length} baris (klik Download CSV untuk seluruh data). Durasi dihitung dari pasangan Masuk–Pulang (angka CSV hanya diisi di baris Pulang).`
+          : `Menampilkan ${filteredRows.length} baris riwayat absensi. Durasi dihitung dari pasangan Masuk–Pulang.`;
+      } else if (activeTab === 'belum') {
         note.textContent = `Menampilkan ${Math.min(filteredBelum.length, 200)} dari ${filteredBelum.length} karyawan yang belum absen masuk.`;
+      } else {
+        const wkLabel = targetWeeks.map(w => `${formatDateID(w)}–${formatDateID(addDaysStr(w, 6))}`).join(', ');
+        note.textContent = `Periode minggu dihitung Senin–Minggu: ${wkLabel || '-'}. Menampilkan ${Math.min(filteredWeekly.length, 300)} dari ${filteredWeekly.length} baris rekap.`;
       }
     }
 
@@ -331,23 +889,64 @@
     function downloadCSV() {
       const from = document.getElementById('fFrom').value || 'awal';
       const to = document.getElementById('fTo').value || 'akhir';
+      const minHours = getMinHours();
+      const minMinutes = Math.round(minHours * 60);
       let lines = [], filename = '';
 
       if (activeTab === 'log') {
         if (!filteredRows.length) return alert('Tidak ada data absensi untuk diunduh.');
-        const headers = ['TIMESTAMP','TANGGAL','JAM','NAMA','POSISI','CABANG','ZONE_CODE','JENIS','JADWAL_MASUK','STATUS_KEHADIRAN','TERLAMBAT_MENIT','LOKASI','LAT_USER','LNG_USER','JARAK_M','AKURASI_M','STATUS_RADIUS','LINK_FOTO'];
+        const headers = [
+          'TIMESTAMP','TANGGAL','JAM','NAMA','POSISI','CABANG','ZONE_CODE','JENIS',
+          'JADWAL_MASUK','STATUS_KEHADIRAN','TERLAMBAT_MENIT',
+          'JAM_KERJA','DURASI_MENIT','JAM_KERJA_DESIMAL','KETERANGAN_SESI',
+          'LOKASI','LAT_USER','LNG_USER','JARAK_M','AKURASI_M','STATUS_RADIUS','LINK_FOTO'
+        ];
         lines.push(headers.map(csvCell).join(','));
         filteredRows.forEach(r => {
-          lines.push([r.timestamp,r.tanggal,r.jam,r.nama,r.posisi,r.cabang,r.zone,r.jenis,r.jadwal,r.statusKehadiran,r.terlambatMenit,r.lokasi,r.lat,r.lng,r.jarak,r.akurasi,r.status,r.foto].map(csvCell).join(','));
+          const isPulangOk = norm(r.jenis) === 'PULANG' && r._statusSesi === 'SELESAI' && r._durasiMenit !== null;
+          const ket = isPulangOk ? 'Selesai'
+            : (r._statusSesi === 'BELUM_PULANG' ? 'Belum Pulang'
+            : (r._statusSesi === 'TANPA_MASUK' ? 'Tanpa Masuk'
+            : (r._paired ? `Pulang ${r._pairClock}` : '')));
+          lines.push([
+            r.timestamp, r.tanggal, r.jam, r.nama, r.posisi, r.cabang, r.zone, r.jenis,
+            r.jadwal, r.statusKehadiran, r.terlambatMenit,
+            isPulangOk ? formatDurasi(r._durasiMenit) : '',
+            isPulangOk ? r._durasiMenit : '',
+            isPulangOk ? formatJamDesimal(r._durasiMenit) : '',
+            ket,
+            r.lokasi, r.lat, r.lng, r.jarak, r.akurasi, r.status, r.foto
+          ].map(csvCell).join(','));
         });
         filename = `absensi_${from}_sd_${to}.csv`;
-      } else {
+      } else if (activeTab === 'belum') {
         if (!filteredBelum.length) return alert('Tidak ada data belum absen untuk diunduh.');
         lines.push(['NAMA','POSISI','CABANG','ZONE_CODE','LOKASI_TERDAFTAR'].map(csvCell).join(','));
         filteredBelum.forEach(s => {
-          lines.push([s.nama,s.posisi,s.cabang,s.zone,s.lokasi.join(' | ')].map(csvCell).join(','));
+          lines.push([s.nama, s.posisi, s.cabang, s.zone, s.lokasi.join(' | ')].map(csvCell).join(','));
         });
         filename = `belum_absen_${from}_sd_${to}.csv`;
+      } else {
+        if (!filteredWeekly.length) return alert('Tidak ada data rekap jam mingguan untuk diunduh.');
+        const headers = [
+          'MINGGU_MULAI','MINGGU_AKHIR','NAMA','POSISI','CABANG','ZONE_CODE',
+          'HARI_MASUK','SESI_LENGKAP','BELUM_PULANG','TANPA_MASUK',
+          'TOTAL_MENIT','TOTAL_JAM_FORMAT','TOTAL_JAM_DESIMAL',
+          'TARGET_JAM','SELISIH_MENIT','SELISIH_FORMAT','STATUS'
+        ];
+        lines.push(headers.map(csvCell).join(','));
+        filteredWeekly.forEach(w => {
+          const selisih = w.totalMenit - minMinutes;
+          const st = selisih < 0 ? 'KURANG JAM' : 'MEMENUHI';
+          const selFmt = `${selisih < 0 ? '-' : '+'}${formatDurasi(selisih)}`;
+          lines.push([
+            w.weekStart, w.weekEnd, w.nama, w.posisi, w.cabang, w.zone,
+            w.hariMasuk, w.sesiLengkap, w.belumPulang, w.tanpaMasuk,
+            w.totalMenit, formatDurasi(w.totalMenit), formatJamDesimal(w.totalMenit),
+            minHours, selisih, selFmt, st
+          ].map(csvCell).join(','));
+        });
+        filename = `rekap_jam_mingguan_${from}_sd_${to}.csv`;
       }
 
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -359,7 +958,7 @@
       URL.revokeObjectURL(url);
     }
 
-    if (token) { showDash(); loadDashboard(); }
+    if (token) { showDash(); loadDashboard(true); }
   </script>
 </body>
 </html>
