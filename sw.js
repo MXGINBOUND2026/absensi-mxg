@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absensi-shell-v1';
+const CACHE_NAME = 'absensi-shell-v2';
 const ASSETS = ['./', './index.html', './config.js', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -16,14 +16,21 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || e.request.url.includes('script.google.com') || e.request.url.includes('admin.html')) {
+  const url = e.request.url;
+  if (
+    e.request.method !== 'GET' ||
+    !url.startsWith(self.location.origin) ||
+    url.includes('admin.html')
+  ) {
     return;
   }
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        }
         return res;
       })
       .catch(() => caches.match(e.request))
