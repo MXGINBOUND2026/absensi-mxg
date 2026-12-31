@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absensi-shell-v2';
+const CACHE_NAME = 'absensi-shell-v3';
 const ASSETS = ['./', './index.html', './config.js', './manifest.json'];
 
 self.addEventListener('install', (e) => {
