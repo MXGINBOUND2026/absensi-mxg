@@ -1,7 +1,7 @@
 {
   "name": "Absensi Karyawan",
   "short_name": "Absensi",
-  "description": "Aplikasi absensi selfie dengan validasi radius GPS 100 meter",
+  "description": "Aplikasi absensi selfie dengan deteksi wajah dan validasi radius GPS 100 meter",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
