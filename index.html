@@ -14,7 +14,7 @@
       --primary: #1B365D; --accent: #005A9C; --sky: #60C1E5;
       --bg: #F0F5FA; --card: #FFFFFF; --text: #1E293B; --muted: #64748B;
       --ok: #0F766E; --ok-bg: #CCFBF1; --err: #B91C1C; --err-bg: #FEE2E2;
-      --warn: #92400E; --warn-bg: #FEF3C7;
+      --warn: #92400E; --warn-bg: #FEF3C7; --amber: #D97706;
       --border: #CBD5E1; --shadow: 0 10px 25px rgba(27,54,93,0.10);
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -32,23 +32,36 @@
       box-shadow: var(--shadow); margin-bottom: 14px;
     }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin: 10px 0 5px; text-transform: uppercase; letter-spacing: 0.4px; }
-    input[type="text"], select {
+    input[type="text"], input[type="date"], select, textarea {
       width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
       border-radius: 10px; font-size: 15px; background: #fff; color: var(--text);
     }
+    textarea { resize: vertical; min-height: 64px; font-size: 14px; }
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
     .seg button {
-      padding: 11px; border: 1.5px solid var(--border); border-radius: 10px;
-      background: #fff; font-weight: 700; color: var(--primary); cursor: pointer;
+      padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; font-weight: 700; font-size: 13px; color: var(--primary); cursor: pointer;
+      line-height: 1.25;
     }
     .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .seg button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .seg button.ot-btn { border-color: #F59E0B; color: #92400E; background: #FFFBEB; }
+    .seg button.ot-btn.active { background: #D97706; color: #fff; border-color: #B45309; }
+    .seg button.ot-info-tile {
+      background: #CCFBF1; color: #0F766E; border-color: #5EEAD4; font-size: 11.5px; cursor: default;
+    }
+    .seg button:disabled { opacity: 0.50; cursor: not-allowed; }
     .meta { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; border: 1px solid #E2E8F0; line-height: 1.5; }
-    .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.4; }
+    .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.45; }
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
     .badge.err { background: var(--err-bg); color: var(--err); }
     .badge.warn { background: var(--warn-bg); color: var(--warn); }
     .badge.wait { background: #E0F2FE; color: #0369A1; }
+    .ot-panel {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: #FFFBEB; border: 1.5px solid #F59E0B;
+    }
+    .ot-panel h4 { margin: 0 0 6px; font-size: 14px; color: #92400E; }
+    .ot-panel p { margin: 0 0 8px; font-size: 12.5px; color: #78350F; line-height: 1.4; }
     video, img.preview {
       width: 100%; border-radius: 12px; background: #0F172A; display: block;
       aspect-ratio: 4/3; object-fit: cover; margin-top: 8px;
@@ -58,8 +71,11 @@
       width: 100%; padding: 13px; border: none; border-radius: 12px;
       font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
+    .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: 9px; margin-top: 8px; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+    .btn-amber { background: #D97706; color: #fff; }
+    .btn-amber:disabled { background: #CBD5E1; cursor: not-allowed; }
     .btn-sec { background: #E2E8F0; color: var(--primary); }
     .btn-install { background: var(--sky); color: #0F172A; display: none; }
     .ios-tip {
@@ -109,18 +125,38 @@
     </div>
 
     <div class="card">
-      <label>Jenis Absensi</label>
-      <div class="seg">
-        <button type="button" id="btnMasuk" class="active" onclick="setJenis('MASUK')">MASUK</button>
-        <button type="button" id="btnPulang" onclick="setJenis('PULANG')">PULANG</button>
-      </div>
-
       <label>Cari &amp; Pilih Nama</label>
       <input type="text" id="searchNama" placeholder="Ketik nama Anda..." autocomplete="off" />
       <div id="nameList" class="name-list"></div>
       <div id="empMeta" class="meta hide"></div>
       <div id="jadwalBox" class="badge wait hide"></div>
-      <div id="dupBox" class="badge err hide"></div>
+      <div id="sessionBox" class="badge err hide"></div>
+      <div id="otStatusBox" class="badge wait hide"></div>
+
+      <label>Jenis Absensi</label>
+      <div class="seg">
+        <button type="button" id="btnMasuk" class="active" onclick="setJenis('MASUK')">MASUK</button>
+        <button type="button" id="btnPulang" onclick="setJenis(pulangButtonMode)">PULANG</button>
+        <button type="button" id="btnLemburMasuk" class="ot-btn" onclick="setJenis('LEMBUR MASUK')">LEMBUR MASUK</button>
+        <button type="button" id="btnLemburPulang" class="ot-btn" onclick="klikLemburPulangSlot()">LEMBUR PULANG</button>
+      </div>
+
+      <div id="ruleBox" class="badge warn hide"></div>
+
+      <!-- Panel Pengajuan Lembur (muncul saat pilih LEMBUR MASUK / LEMBUR PULANG sebelum di-approve) -->
+      <div id="otRequestPanel" class="ot-panel hide">
+        <h4>Pengajuan Approval Lembur ke Admin</h4>
+        <p id="otPanelDesc">Untuk mengisi <strong>LEMBUR MASUK</strong> dan mengganti absen pulang menjadi <strong>LEMBUR PULANG</strong> (bebas batas 18 jam), harus ada persetujuan Admin terlebih dahulu.</p>
+        <div id="otFormWrap">
+          <label style="margin-top:4px;color:#92400E;">Tanggal Lembur</label>
+          <input type="date" id="otTanggal" />
+          <label style="margin-top:8px;color:#92400E;">Alasan / Keperluan Lembur</label>
+          <textarea id="otAlasan" placeholder="Contoh: Penyelesaian outbound / bongkar muat shift malam..."></textarea>
+          <button type="button" id="btnRequestLembur" class="btn btn-amber btn-sm" onclick="ajukanLembur()">Ajukan Lembur ke Admin</button>
+        </div>
+        <button type="button" class="btn btn-sec btn-sm" onclick="refreshStatusSekarang()">Cek Ulang Status Approval</button>
+        <div id="otReqMsg"></div>
+      </div>
 
       <label>Lokasi Absensi (Sesuai Daftar)</label>
       <select id="lokasiSelect" disabled>
@@ -210,7 +246,6 @@
       const hasil = detector.detect(canvas);
       const semua = hasil && hasil.detections ? hasil.detections : [];
 
-      // Abaikan wajah kecil di latar belakang (< 15% lebar foto)
       const minLebar = canvas.width * 0.15;
       const valid = semua.filter((d) => d.boundingBox && d.boundingBox.width >= minLebar);
 
@@ -223,7 +258,6 @@
       };
     };
 
-    // Preload ringan di latar belakang setelah halaman selesai dimuat
     window.addEventListener('load', () => {
       setTimeout(() => { loadFaceDetector().catch(() => {}); }, 800);
     });
@@ -240,12 +274,16 @@
     let statusHariIni = null;
     let statusLoading = false;
     let jenisAbsen = 'MASUK';
+    let pulangButtonMode = 'PULANG'; // Berubah menjadi 'LEMBUR PULANG' jika lembur APPROVED
     let userPos = null;
     let currentDist = null;
     let photoBase64 = '';
     let faceValid = false;
     let cameraReady = false;
     let deferredPrompt = null;
+
+    const todayWIB = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    document.getElementById('otTanggal').value = todayWIB;
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -278,7 +316,7 @@
 
     function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
     function haversine(lat1, lon1, lat2, lon2) {
       const R = 6371000, r = Math.PI / 180;
@@ -319,10 +357,29 @@
       ambilGPS();
     }
 
+    function isOvertimeApproved() {
+      return !!(statusHariIni && statusHariIni.overtimeApproved);
+    }
+
+    function getActiveSession() {
+      return (statusHariIni && statusHariIni.activeSession) ? statusHariIni.activeSession : null;
+    }
+
+    function klikLemburPulangSlot() {
+      if (isOvertimeApproved()) return;
+      setJenis('LEMBUR PULANG');
+    }
+
     function setJenis(j) {
       jenisAbsen = j;
       document.getElementById('btnMasuk').classList.toggle('active', j === 'MASUK');
-      document.getElementById('btnPulang').classList.toggle('active', j === 'PULANG');
+      document.getElementById('btnPulang').classList.toggle('active', j === pulangButtonMode);
+      document.getElementById('btnLemburMasuk').classList.toggle('active', j === 'LEMBUR MASUK');
+      if (!isOvertimeApproved()) {
+        document.getElementById('btnLemburPulang').classList.toggle('active', j === 'LEMBUR PULANG');
+      }
+      const btnSub = document.getElementById('btnSubmit');
+      btnSub.textContent = 'Kirim Absensi ' + j;
       renderStatusHariIni();
     }
 
@@ -362,6 +419,8 @@
       listEl.style.display = 'none';
       document.getElementById('statusMsg').textContent = '';
       document.getElementById('statusMsg').className = '';
+      document.getElementById('otReqMsg').textContent = '';
+      document.getElementById('otReqMsg').className = '';
 
       const meta = document.getElementById('empMeta');
       meta.innerHTML = `<strong>${esc(selectedEmp.posisi)}</strong> | ${esc(selectedEmp.cabang)} (${esc(selectedEmp.zone)})`;
@@ -373,18 +432,20 @@
       if (selectedEmp.lokasi.length === 1) sel.selectedIndex = 0;
 
       hitungJarak();
-      muatStatusHariIni(selectedEmp.nama);
+      muatStatusHariIni(selectedEmp.nama, true);
     }
 
-    async function muatStatusHariIni(nama) {
-      statusHariIni = null;
+    function refreshStatusSekarang() {
+      if (!selectedEmp) return alert('Pilih nama karyawan terlebih dahulu.');
+      muatStatusHariIni(selectedEmp.nama, false);
+    }
+
+    async function muatStatusHariIni(nama, autoSelectTab) {
       statusLoading = true;
       const jBox = document.getElementById('jadwalBox');
-      const dBox = document.getElementById('dupBox');
       jBox.className = 'badge wait';
-      jBox.textContent = 'Memeriksa jadwal & riwayat absen hari ini...';
+      jBox.textContent = 'Memeriksa jadwal, sesi aktif (batas 18 jam) & approval lembur...';
       jBox.classList.remove('hide');
-      dBox.classList.add('hide');
       updateSubmitState();
 
       try {
@@ -393,27 +454,144 @@
         statusLoading = false;
         if (res.ok) {
           statusHariIni = res;
+          const otApp = isOvertimeApproved();
+          pulangButtonMode = otApp ? 'LEMBUR PULANG' : 'PULANG';
+
+          // Sesuaikan tombol default saat nama baru dipilih
+          if (autoSelectTab) {
+            if (res.activeSession) {
+              jenisAbsen = otApp ? 'LEMBUR PULANG' : 'PULANG';
+            } else if (otApp) {
+              jenisAbsen = 'LEMBUR MASUK';
+            } else {
+              jenisAbsen = 'MASUK';
+            }
+          } else {
+            // Jika sebelumnya memilih PULANG lalu lembur baru saja disetujui -> otomatis ganti ke LEMBUR PULANG
+            if (jenisAbsen === 'PULANG' && otApp) jenisAbsen = 'LEMBUR PULANG';
+            if (jenisAbsen === 'LEMBUR PULANG' && !otApp) jenisAbsen = 'PULANG';
+          }
           renderStatusHariIni();
         } else {
           jBox.className = 'badge warn';
-          jBox.textContent = res.error || 'Gagal memeriksa jadwal hari ini.';
+          jBox.textContent = res.error || 'Gagal memeriksa status hari ini.';
         }
       } catch (e) {
         statusLoading = false;
         jBox.className = 'badge warn';
-        jBox.textContent = 'Gagal memuat jadwal dari server. Validasi tetap dijalankan saat kirim.';
+        jBox.textContent = 'Gagal memuat status dari server. Validasi tetap dijalankan saat kirim.';
       }
       updateSubmitState();
     }
 
+    function getValidationReason() {
+      if (!selectedEmp) return 'Pilih nama karyawan terlebih dahulu.';
+      if (statusLoading) return '';
+      if (!statusHariIni) return '';
+
+      const active = getActiveSession();
+      const otApp = isOvertimeApproved();
+      const maxH = statusHariIni.maxShiftHours || 18;
+
+      if (jenisAbsen === 'MASUK') {
+        if (active) {
+          const wajib = active.overtimeActive ? 'LEMBUR PULANG' : 'PULANG';
+          return `Anda sudah absen MASUK (${active.tanggal} ${active.jam}, berjalan ${active.elapsedText}) dan belum absen ${wajib}. Tidak dapat absen MASUK lagi sebelum absen ${wajib}.`;
+        }
+        return '';
+      }
+
+      if (jenisAbsen === 'PULANG') {
+        if (otApp && active) {
+          return `Lembur sudah disetujui Admin. Gunakan tombol LEMBUR PULANG (batas ${maxH} jam tidak berlaku).`;
+        }
+        if (!active) {
+          if (statusHariIni.expiredSession) {
+            return `Sesi masuk (${statusHariIni.expiredSession.tanggal} ${statusHariIni.expiredSession.jam}) sudah melebihi ${maxH} jam dan dianggap TIDAK ABSEN PULANG. Silakan isi absen MASUK baru.`;
+          }
+          return 'Belum ada sesi absen MASUK aktif. Silakan isi absen MASUK terlebih dahulu.';
+        }
+        return '';
+      }
+
+      if (jenisAbsen === 'LEMBUR MASUK') {
+        if (!otApp) {
+          return 'LEMBUR MASUK memerlukan approval dari Admin terlebih dahulu. Ajukan melalui formulir di bawah ini.';
+        }
+        if (active && active.hasLemburMasuk) {
+          return `Anda sudah mengisi LEMBUR MASUK pada sesi ini (${active.lemburMasukTanggal} ${active.lemburMasukJam}). Lanjutkan dengan LEMBUR PULANG setelah selesai.`;
+        }
+        return '';
+      }
+
+      if (jenisAbsen === 'LEMBUR PULANG') {
+        if (!otApp) {
+          return 'LEMBUR PULANG hanya aktif setelah lembur disetujui Admin.';
+        }
+        if (!active) {
+          return 'Belum ada sesi MASUK / LEMBUR MASUK aktif untuk ditutup dengan LEMBUR PULANG.';
+        }
+        return '';
+      }
+
+      return '';
+    }
+
     function renderStatusHariIni() {
       const jBox = document.getElementById('jadwalBox');
-      const dBox = document.getElementById('dupBox');
+      const sBox = document.getElementById('sessionBox');
+      const otBox = document.getElementById('otStatusBox');
+      const rBox = document.getElementById('ruleBox');
+      const otPanel = document.getElementById('otRequestPanel');
+      const otFormWrap = document.getElementById('otFormWrap');
+      const btnPulang = document.getElementById('btnPulang');
+      const btnLP = document.getElementById('btnLemburPulang');
+      const btnMasuk = document.getElementById('btnMasuk');
+      const btnLM = document.getElementById('btnLemburMasuk');
+
       if (!statusHariIni) { updateSubmitState(); return; }
 
+      const active = getActiveSession();
+      const expired = statusHariIni.expiredSession;
+      const otApp = isOvertimeApproved();
+      const lmb = statusHariIni.lemburStatus;
+      const maxH = statusHariIni.maxShiftHours || 18;
       const j = statusHariIni.jadwal || {};
       const log = statusHariIni.logHariIni || {};
-      const infoLog = `Masuk: ${log.masuk ? log.masuk : 'Belum'} | Pulang: ${log.pulang ? log.pulang : 'Belum'}`;
+
+      // Sinkron tombol PULANG -> LEMBUR PULANG saat lembur di-approve
+      pulangButtonMode = otApp ? 'LEMBUR PULANG' : 'PULANG';
+      if (otApp) {
+        btnPulang.textContent = 'LEMBUR PULANG';
+        btnPulang.classList.add('ot-btn');
+        btnLP.textContent = 'Lembur Disetujui ✓ (Bebas 18j)';
+        btnLP.className = 'ot-info-tile';
+        btnLP.disabled = true;
+      } else {
+        btnPulang.textContent = 'PULANG';
+        btnPulang.classList.remove('ot-btn');
+        btnLP.textContent = 'LEMBUR PULANG';
+        btnLP.className = 'ot-btn';
+        btnLP.disabled = false;
+      }
+
+      btnMasuk.classList.toggle('active', jenisAbsen === 'MASUK');
+      btnPulang.classList.toggle('active', jenisAbsen === pulangButtonMode);
+      btnLM.classList.toggle('active', jenisAbsen === 'LEMBUR MASUK');
+      if (!otApp) btnLP.classList.toggle('active', jenisAbsen === 'LEMBUR PULANG');
+
+      document.getElementById('btnSubmit').textContent = 'Kirim Absensi ' + jenisAbsen;
+
+      // 1. Kotak Jadwal & Log Hari Ini
+      const logParts = [
+        `Masuk: ${log.masuk || '-'}`,
+        `Pulang: ${log.pulang || '-'}`
+      ];
+      if (log.lemburMasuk || log.lemburPulang) {
+        logParts.push(`Lmb Masuk: ${log.lemburMasuk || '-'}`);
+        logParts.push(`Lmb Pulang: ${log.lemburPulang || '-'}`);
+      }
+      const infoLog = logParts.join(' | ');
 
       if (j.code === 'KERJA') {
         if (jenisAbsen === 'MASUK' && statusHariIni.terlambatMenit > 0) {
@@ -432,15 +610,110 @@
       }
       jBox.classList.remove('hide');
 
-      const sudahAbsen = (jenisAbsen === 'MASUK' && log.masuk) || (jenisAbsen === 'PULANG' && log.pulang);
-      if (sudahAbsen) {
-        const jamCatat = jenisAbsen === 'MASUK' ? log.masuk : log.pulang;
-        dBox.textContent = `Anda sudah absen ${jenisAbsen} hari ini pukul ${jamCatat}. Pengisian hanya diperbolehkan 1 kali sehari.`;
-        dBox.classList.remove('hide');
+      // 2. Kotak Sesi Aktif / Melebihi 18 Jam
+      if (active) {
+        if (active.overtimeActive) {
+          sBox.className = 'badge ok';
+          const detailLmb = active.hasLemburMasuk
+            ? ` • Lembur Masuk: ${active.lemburMasukTanggal} ${active.lemburMasukJam}`
+            : ' • Silakan isi LEMBUR MASUK / tutup dengan LEMBUR PULANG';
+          sBox.innerHTML = `<strong>Sesi Lembur Aktif</strong> sejak ${esc(active.tanggal)} ${esc(active.jam)} (${esc(active.elapsedText)}).<br><small>Aturan batas ${maxH} jam tidak berlaku. Absen pulang diganti <strong>LEMBUR PULANG</strong>${esc(detailLmb)}.</small>`;
+        } else {
+          sBox.className = 'badge warn';
+          sBox.innerHTML = `<strong>Sesi Aktif:</strong> Anda absen MASUK pada ${esc(active.tanggal)} ${esc(active.jam)} (berjalan <strong>${esc(active.elapsedText)}</strong>).<br><small>Wajib absen <strong>PULANG</strong> terlebih dahulu sebelum absen MASUK lagi (batas ${maxH} jam).</small>`;
+        }
+        sBox.classList.remove('hide');
+      } else if (expired) {
+        sBox.className = 'badge err';
+        sBox.innerHTML = `<strong>TIDAK ABSEN PULANG (&gt;${maxH} jam):</strong> Sesi masuk ${esc(expired.tanggal)} ${esc(expired.jam)} telah berjalan ${esc(expired.elapsedText)}.<br><small>Sesi lama otomatis ditutup sehingga Anda bisa mengisi absen <strong>MASUK</strong> baru.</small>`;
+        sBox.classList.remove('hide');
       } else {
-        dBox.classList.add('hide');
+        sBox.classList.add('hide');
       }
+
+      // 3. Kotak Status Approval Lembur
+      if (otApp && lmb && lmb.status === 'APPROVED') {
+        otBox.className = 'badge ok';
+        otBox.innerHTML = `<strong>Approval Lembur: DISETUJUI (APPROVED)</strong><br><small>Tanggal: ${esc(lmb.tanggal)} • ID: ${esc(lmb.idRequest)}${lmb.catatanAdmin ? ' • Catatan: ' + esc(lmb.catatanAdmin) : ''}</small>`;
+        otBox.classList.remove('hide');
+      } else if (lmb && lmb.status === 'PENDING') {
+        otBox.className = 'badge warn';
+        otBox.innerHTML = `<strong>Approval Lembur: MENUNGGU ADMIN (PENDING)</strong><br><small>Tanggal: ${esc(lmb.tanggal)} • Alasan: ${esc(lmb.alasan)}</small>`;
+        otBox.classList.remove('hide');
+      } else if (lmb && lmb.status === 'REJECTED') {
+        otBox.className = 'badge err';
+        otBox.innerHTML = `<strong>Approval Lembur Terakhir: DITOLAK</strong><br><small>Tanggal: ${esc(lmb.tanggal)}${lmb.catatanAdmin ? ' • Alasan admin: ' + esc(lmb.catatanAdmin) : ''}</small>`;
+        otBox.classList.remove('hide');
+      } else {
+        otBox.classList.add('hide');
+      }
+
+      // 4. Panel Pengajuan Lembur
+      const needOtPanel = !otApp && (jenisAbsen === 'LEMBUR MASUK' || jenisAbsen === 'LEMBUR PULANG');
+      if (needOtPanel) {
+        otPanel.classList.remove('hide');
+        if (lmb && lmb.status === 'PENDING') {
+          document.getElementById('otPanelDesc').innerHTML =
+            `Pengajuan lembur Anda (<strong>${esc(lmb.tanggal)}</strong>) sedang menunggu approval Admin. Setelah disetujui, tekan <strong>Cek Ulang Status Approval</strong>.`;
+          otFormWrap.classList.add('hide');
+        } else {
+          document.getElementById('otPanelDesc').innerHTML =
+            `Untuk mengisi <strong>LEMBUR MASUK</strong> dan mengganti absen pulang menjadi <strong>LEMBUR PULANG</strong> (bebas batas ${maxH} jam), harus ada persetujuan Admin terlebih dahulu.`;
+          otFormWrap.classList.remove('hide');
+        }
+      } else {
+        otPanel.classList.add('hide');
+      }
+
+      // 5. Pesan Validasi Rule
+      const reason = getValidationReason();
+      if (reason && !needOtPanel) {
+        rBox.className = 'badge err';
+        rBox.textContent = reason;
+        rBox.classList.remove('hide');
+      } else {
+        rBox.classList.add('hide');
+      }
+
       updateSubmitState();
+    }
+
+    async function ajukanLembur() {
+      if (!selectedEmp) return alert('Pilih nama terlebih dahulu.');
+      const alasan = document.getElementById('otAlasan').value.trim();
+      const tanggal = document.getElementById('otTanggal').value || todayWIB;
+      const msgEl = document.getElementById('otReqMsg');
+      if (alasan.length < 3) {
+        msgEl.className = 'badge err';
+        msgEl.textContent = 'Isi alasan lembur minimal 3 karakter.';
+        return;
+      }
+
+      const btn = document.getElementById('btnRequestLembur');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim pengajuan...';
+      try {
+        const res = await apiPost({
+          action: 'requestLembur',
+          nama: selectedEmp.nama,
+          tanggal: tanggal,
+          alasan: alasan
+        });
+        if (res.ok) {
+          msgEl.className = 'badge ok';
+          msgEl.textContent = res.message;
+          document.getElementById('otAlasan').value = '';
+          muatStatusHariIni(selectedEmp.nama, false);
+        } else {
+          msgEl.className = 'badge err';
+          msgEl.textContent = res.error || 'Gagal mengajukan lembur.';
+        }
+      } catch (e) {
+        msgEl.className = 'badge err';
+        msgEl.textContent = 'Koneksi terputus saat mengajukan lembur.';
+      }
+      btn.disabled = false;
+      btn.textContent = 'Ajukan Lembur ke Admin';
     }
 
     document.getElementById('lokasiSelect').addEventListener('change', hitungJarak);
@@ -535,7 +808,6 @@
       drawFn(ctx, cw, ch);
       ctx.restore();
 
-      // Tampilkan hasil jepretan sementara & kunci tombol selama pemeriksaan wajah
       const preview = document.getElementById('preview');
       preview.src = canvas.toDataURL('image/jpeg', 0.8);
       preview.classList.remove('hide');
@@ -585,7 +857,6 @@
         return;
       }
 
-      // Gambar watermark waktu + nama + jarak setelah lolos deteksi wajah
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(27,54,93,0.72)';
       ctx.fillRect(0, ch - 46, cw, 46);
@@ -638,14 +909,9 @@
       updateSubmitState();
     }
 
-    function isSudahAbsenSaatIni() {
-      if (!statusHariIni || !statusHariIni.logHariIni) return false;
-      return (jenisAbsen === 'MASUK' && !!statusHariIni.logHariIni.masuk) ||
-             (jenisAbsen === 'PULANG' && !!statusHariIni.logHariIni.pulang);
-    }
-
     function updateSubmitState() {
-      const ok = selectedEmp && !statusLoading && !isSudahAbsenSaatIni() &&
+      const blockedReason = getValidationReason();
+      const ok = selectedEmp && !statusLoading && !blockedReason &&
                  document.getElementById('lokasiSelect').value &&
                  userPos && currentDist !== null && currentDist <= RADIUS_MAX &&
                  photoBase64 && faceValid;
@@ -683,7 +949,7 @@
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
       btn.textContent = 'Memeriksa & Mengirim...';
-      showStatus('Memvalidasi jadwal, kuota harian, lokasi & mengunggah foto...', 'wait');
+      showStatus('Memvalidasi aturan sesi, approval lembur, lokasi & mengunggah foto...', 'wait');
       try {
         const res = await apiPost({
           action: 'submitAbsen',
@@ -704,19 +970,16 @@
         } else if (res.ok) {
           const infoTelat = res.terlambatMenit > 0 ? ` • Terlambat ${res.terlambatMenit} menit` : '';
           showStatus(`${res.message} (${res.tanggal} ${res.jam} • ${res.jarak} m${infoTelat})`, 'ok');
-          if (!statusHariIni) statusHariIni = { jadwal: {}, logHariIni: {} };
-          if (jenisAbsen === 'MASUK') statusHariIni.logHariIni.masuk = res.jam;
-          if (jenisAbsen === 'PULANG') statusHariIni.logHariIni.pulang = res.jam;
           ulangFoto();
-          renderStatusHariIni();
+          muatStatusHariIni(selectedEmp.nama, true);
         } else {
           showStatus(res.error || 'Gagal menyimpan absensi.', 'err');
-          if (res.duplicate) muatStatusHariIni(selectedEmp.nama);
+          if (res.blocked) muatStatusHariIni(selectedEmp.nama, false);
         }
       } catch (e) {
         showStatus('Koneksi terputus saat mengirim. Silakan coba lagi.', 'err');
       }
-      btn.textContent = 'Kirim Absensi';
+      btn.textContent = 'Kirim Absensi ' + jenisAbsen;
       updateSubmitState();
     }
 
