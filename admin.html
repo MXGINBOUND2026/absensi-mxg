@@ -439,6 +439,7 @@
     const DAY_MS = 86400000;
     let MAX_SHIFT_HOURS = 18;
     let MAX_SHIFT_MINUTES = 18 * 60;
+    let MAX_SHIFT_MS = MAX_SHIFT_HOURS * 3600 * 1000;
     let serverNowMs = Date.now();
 
     let token = sessionStorage.getItem('ADMIN_TOKEN') || '';
@@ -1054,6 +1055,7 @@
         if (res.maxShiftHours) {
           MAX_SHIFT_HOURS = res.maxShiftHours;
           MAX_SHIFT_MINUTES = MAX_SHIFT_HOURS * 60;
+          MAX_SHIFT_MS = MAX_SHIFT_HOURS * 3600 * 1000;
         }
 
         rawAllRows = res.rows || [];
@@ -1071,9 +1073,10 @@
 
         populateModalSDM();
         applyFilter(showPopupAlert === true);
-      } catch (e) {
-        alert('Gagal memuat data dashboard.');
-      }
+     } catch (e) {
+  console.error('loadDashboard error:', e);
+  alert('Gagal memuat data dashboard: ' + (e && e.message ? e.message : e));
+}
     }
 
     function syncRekapModeUI() {
