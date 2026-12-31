@@ -42,6 +42,7 @@
       background: #fff; font-weight: 700; color: var(--primary); cursor: pointer;
     }
     .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .seg button:disabled { opacity: 0.55; cursor: not-allowed; }
     .meta { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; border: 1px solid #E2E8F0; line-height: 1.5; }
     .badge { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.4; }
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
@@ -60,7 +61,6 @@
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
     .btn-sec { background: #E2E8F0; color: var(--primary); }
-    .btn-warn { background: #D97706; color: #fff; }
     .btn-install { background: var(--sky); color: #0F172A; display: none; }
     .ios-tip {
       display: none; background: #EFF6FF; border: 1px solid var(--sky);
@@ -132,7 +132,7 @@
     </div>
 
     <div class="card">
-      <label>Foto Selfie Langsung</label>
+      <label>Foto Selfie Langsung (Deteksi Wajah)</label>
       <video id="video" autoplay playsinline muted></video>
       <img id="preview" class="preview hide" alt="Preview Selfie" />
       <input type="file" id="fallbackCam" accept="image/*" capture="user" class="hide" />
@@ -140,6 +140,7 @@
         <button type="button" id="btnSnap" onclick="ambilFoto()">Ambil Foto</button>
         <button type="button" id="btnRetake" onclick="ulangFoto()" disabled>Ulangi Foto</button>
       </div>
+      <div id="faceBox" class="badge wait hide">Menyiapkan pendeteksi wajah...</div>
       <canvas id="canvas" class="hide"></canvas>
 
       <button type="button" id="btnSubmit" class="btn btn-primary" onclick="kirimAbsen(false)" disabled>
@@ -171,6 +172,63 @@
     </div>
   </div>
 
+  <!-- Modul Deteksi Wajah MediaPipe -->
+  <script type="module">
+    import { FaceDetector, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs';
+
+    let faceDetector = null;
+    let faceModelPromise = null;
+
+    async function loadFaceDetector() {
+      if (faceDetector) return faceDetector;
+      if (!faceModelPromise) {
+        faceModelPromise = (async () => {
+          const vision = await FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
+          );
+          faceDetector = await FaceDetector.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE',
+            minDetectionConfidence: 0.55
+          });
+          return faceDetector;
+        })().catch((err) => {
+          faceModelPromise = null;
+          throw err;
+        });
+      }
+      return faceModelPromise;
+    }
+
+    window.muatDetektorWajah = loadFaceDetector;
+
+    window.cekWajahDiCanvas = async function (canvas) {
+      const detector = await loadFaceDetector();
+      const hasil = detector.detect(canvas);
+      const semua = hasil && hasil.detections ? hasil.detections : [];
+
+      // Abaikan wajah kecil di latar belakang (< 15% lebar foto)
+      const minLebar = canvas.width * 0.15;
+      const valid = semua.filter((d) => d.boundingBox && d.boundingBox.width >= minLebar);
+
+      return {
+        totalSemua: semua.length,
+        jumlahWajah: valid.length,
+        lebarTerbesarRasio: valid.length
+          ? Math.max(...valid.map((d) => d.boundingBox.width / canvas.width))
+          : 0
+      };
+    };
+
+    // Preload ringan di latar belakang setelah halaman selesai dimuat
+    window.addEventListener('load', () => {
+      setTimeout(() => { loadFaceDetector().catch(() => {}); }, 800);
+    });
+  </script>
+
   <script src="./config.js"></script>
   <script>
     const API_URL = window.APP_CONFIG.API_URL;
@@ -185,6 +243,7 @@
     let userPos = null;
     let currentDist = null;
     let photoBase64 = '';
+    let faceValid = false;
     let cameraReady = false;
     let deferredPrompt = null;
 
@@ -271,6 +330,11 @@
     const listEl = document.getElementById('nameList');
     searchEl.addEventListener('input', renderNameList);
     searchEl.addEventListener('focus', renderNameList);
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#searchNama') && !e.target.closest('#nameList')) {
+        listEl.style.display = 'none';
+      }
+    });
 
     function renderNameList() {
       const q = norm(searchEl.value);
@@ -458,7 +522,7 @@
       }
     }
 
-    function prosesGambarKeBase64(drawFn, w, h) {
+    async function prosesGambarKeBase64(drawFn, w, h) {
       const maxW = 640;
       const scale = Math.min(1, maxW / w);
       const cw = Math.round(w * scale);
@@ -466,8 +530,62 @@
       const canvas = document.getElementById('canvas');
       canvas.width = cw; canvas.height = ch;
       const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       drawFn(ctx, cw, ch);
+      ctx.restore();
 
+      // Tampilkan hasil jepretan sementara & kunci tombol selama pemeriksaan wajah
+      const preview = document.getElementById('preview');
+      preview.src = canvas.toDataURL('image/jpeg', 0.8);
+      preview.classList.remove('hide');
+      document.getElementById('video').classList.add('hide');
+      document.getElementById('btnSnap').disabled = true;
+      document.getElementById('btnRetake').disabled = true;
+
+      const fBox = document.getElementById('faceBox');
+      fBox.className = 'badge wait';
+      fBox.textContent = 'Memeriksa wajah pada foto...';
+      fBox.classList.remove('hide');
+      photoBase64 = '';
+      faceValid = false;
+      updateSubmitState();
+
+      try {
+        if (typeof window.cekWajahDiCanvas !== 'function') {
+          throw new Error('Modul belum siap');
+        }
+        const cek = await window.cekWajahDiCanvas(canvas);
+        if (cek.jumlahWajah === 0) {
+          fBox.className = 'badge err';
+          fBox.textContent = 'Wajah tidak terdeteksi. Pastikan wajah terlihat jelas, cukup cahaya, tanpa masker/helm, lalu ulangi foto.';
+          document.getElementById('btnRetake').disabled = false;
+          return;
+        }
+        if (cek.jumlahWajah > 1) {
+          fBox.className = 'badge err';
+          fBox.textContent = `Terdeteksi ${cek.jumlahWajah} wajah. Foto absensi hanya boleh berisi 1 wajah karyawan.`;
+          document.getElementById('btnRetake').disabled = false;
+          return;
+        }
+        if (cek.lebarTerbesarRasio < 0.22) {
+          fBox.className = 'badge warn';
+          fBox.textContent = 'Posisi wajah terlalu jauh. Dekatkan wajah ke kamera lalu ulangi foto.';
+          document.getElementById('btnRetake').disabled = false;
+          return;
+        }
+
+        faceValid = true;
+        fBox.className = 'badge ok';
+        fBox.textContent = '1 wajah terdeteksi. Siap dikirim.';
+      } catch (e) {
+        fBox.className = 'badge err';
+        fBox.textContent = 'Pendeteksi wajah belum siap atau gagal dimuat (cek koneksi internet). Tunggu beberapa detik lalu ulangi foto.';
+        document.getElementById('btnRetake').disabled = false;
+        return;
+      }
+
+      // Gambar watermark waktu + nama + jarak setelah lolos deteksi wajah
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(27,54,93,0.72)';
       ctx.fillRect(0, ch - 46, cw, 46);
@@ -480,11 +598,7 @@
       ctx.fillText(`${nowStr} | ${lokStr} (${currentDist !== null ? currentDist + 'm' : '-'})`, 10, ch - 9);
 
       photoBase64 = canvas.toDataURL('image/jpeg', 0.7);
-      const preview = document.getElementById('preview');
       preview.src = photoBase64;
-      preview.classList.remove('hide');
-      document.getElementById('video').classList.add('hide');
-      document.getElementById('btnSnap').disabled = true;
       document.getElementById('btnRetake').disabled = false;
       updateSubmitState();
     }
@@ -503,6 +617,7 @@
 
     document.getElementById('fallbackCam').addEventListener('change', (e) => {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file) return;
       const img = new Image();
       img.onload = () => {
@@ -514,6 +629,8 @@
 
     function ulangFoto() {
       photoBase64 = '';
+      faceValid = false;
+      document.getElementById('faceBox').classList.add('hide');
       document.getElementById('preview').classList.add('hide');
       if (cameraReady) document.getElementById('video').classList.remove('hide');
       document.getElementById('btnSnap').disabled = false;
@@ -530,7 +647,8 @@
     function updateSubmitState() {
       const ok = selectedEmp && !statusLoading && !isSudahAbsenSaatIni() &&
                  document.getElementById('lokasiSelect').value &&
-                 userPos && currentDist !== null && currentDist <= RADIUS_MAX && photoBase64;
+                 userPos && currentDist !== null && currentDist <= RADIUS_MAX &&
+                 photoBase64 && faceValid;
       document.getElementById('btnSubmit').disabled = !ok;
     }
 
