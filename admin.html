@@ -22,21 +22,25 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1320px; margin: 0 auto; }
+    .container { max-width: 1380px; margin: 0 auto; }
     .login-box {
       max-width: 380px; margin: 60px auto; background: var(--card);
       padding: 26px; border-radius: 16px; box-shadow: var(--shadow);
     }
     .login-box h2 { margin: 0 0 6px; color: var(--primary); }
     body.dark .login-box h2 { color: var(--ice); }
-    input, select, button {
+    input, select, button, textarea {
       padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
       font-size: 14px; background: var(--card); color: var(--text);
     }
+    textarea { width: 100%; resize: vertical; }
     .btn { border: none; font-weight: 700; cursor: pointer; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-navy { background: var(--primary); color: #fff; }
     .btn-sky { background: var(--sky); color: #0F172A; }
+    .btn-ok { background: #0F766E; color: #fff; }
+    .btn-amber { background: #D97706; color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -46,7 +50,6 @@
     }
     .topbar h1 { margin: 0; font-size: 20px; }
 
-    /* Alert Banner */
     .alert-banner {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; background: var(--danger-bg); color: #7F1D1D;
@@ -58,55 +61,67 @@
     .alert-banner strong { font-size: 14px; }
     .alert-banner small { display: block; opacity: 0.9; margin-top: 2px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 11px; margin-bottom: 16px; }
     .kpi {
-      background: var(--card); padding: 15px; border-radius: 14px;
+      background: var(--card); padding: 14px; border-radius: 14px;
       box-shadow: var(--shadow); border-left: 5px solid var(--accent);
     }
-    .kpi.warn { border-left-color: #D97706; }
+    .kpi.warn { border-left-color: #D97706; cursor: pointer; }
     .kpi.danger { border-left-color: var(--danger); cursor: pointer; }
-    .kpi.danger:hover { filter: brightness(0.98); }
+    .kpi.danger:hover, .kpi.warn:hover { filter: brightness(0.98); }
     .kpi.ok { border-left-color: var(--ok); }
-    .kpi .label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi .val { font-size: 23px; font-weight: 800; margin-top: 6px; }
+    .kpi .label { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 5px; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .kpi.danger .val { color: var(--danger); }
     body.dark .kpi.danger .val { color: #FCA5A5; }
 
     .card { background: var(--card); padding: 16px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 16px; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; align-items: end; }
     .filters label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     .filters input, .filters select { width: 100%; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .tab { padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    .tab { padding: 9px 15px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .tab .tab-badge {
       display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
       background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
     }
+    .tab .tab-badge.amber { background: #D97706; }
 
     .rekap-controls {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
-      padding: 10px 12px; margin-bottom: 12px; border-radius: 10px;
+      display: flex; flex-wrap: wrap; align-items: end; gap: 12px;
+      padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
       background: rgba(96,193,229,0.10); border: 1px solid var(--border); font-size: 13px;
     }
-    .rekap-controls label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
-    .rekap-controls input[type="number"] { width: 72px; padding: 6px 8px; font-weight: 700; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-group > span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .ctrl-group input, .ctrl-group select { padding: 8px 10px; font-size: 13px; }
+    .ctrl-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; width: 100%; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .ctrl-checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+    .target-pill {
+      padding: 7px 11px; border-radius: 999px; font-weight: 700; font-size: 12.5px;
+      background: #E0F2FE; color: #0369A1;
+    }
+    body.dark .target-pill { background: rgba(96,193,229,0.20); color: var(--ice); }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: var(--primary); color: #fff; position: sticky; top: 0; }
     tr.row-short { background: var(--danger-row); }
 
     .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .pill.late, .pill.short { background: var(--danger-bg); color: var(--danger); }
-    body.dark .pill.late, body.dark .pill.short { color: #FCA5A5; }
-    .pill.ontime { background: var(--ok-bg); color: var(--ok); }
-    body.dark .pill.ontime { color: #5EEAD4; }
-    .pill.other { background: var(--warn-bg); color: var(--warn); }
-    body.dark .pill.other { color: #FCD34D; }
-    .dur-sub { font-size: 11.5px; color: var(--muted); }
+    .pill.late, .pill.short, .pill.rejected { background: var(--danger-bg); color: var(--danger); }
+    body.dark .pill.late, body.dark .pill.short, body.dark .pill.rejected { color: #FCA5A5; }
+    .pill.ontime, .pill.approved { background: var(--ok-bg); color: var(--ok); }
+    body.dark .pill.ontime, body.dark .pill.approved { color: #5EEAD4; }
+    .pill.other, .pill.pending { background: var(--warn-bg); color: var(--warn); }
+    body.dark .pill.other, body.dark .pill.pending { color: #FCD34D; }
+    .pill.done { background: #E0F2FE; color: #0369A1; }
+    body.dark .pill.done { background: rgba(96,193,229,0.22); color: var(--ice); }
+    .dur-sub { font-size: 11px; color: var(--muted); }
     .deficit { color: var(--danger); font-weight: 800; }
     body.dark .deficit { color: #FCA5A5; }
     .surplus { color: var(--ok); font-weight: 700; }
@@ -116,9 +131,8 @@
     body.dark a.link { color: var(--sky); }
     .hide { display: none !important; }
     .err { color: var(--danger); font-size: 13px; margin-top: 8px; }
-    .note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .note { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
 
-    /* Modal Alert */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,0.65);
       display: flex; align-items: center; justify-content: center;
@@ -126,12 +140,18 @@
     }
     .modal-card {
       background: var(--card); color: var(--text); border-radius: 16px;
-      padding: 20px; width: 100%; max-width: 680px;
+      padding: 20px; width: 100%; max-width: 700px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.35); border-top: 6px solid var(--danger);
     }
+    .modal-card.primary-top { border-top-color: var(--accent); max-width: 480px; }
     .modal-card h3 { margin: 0 0 6px; color: var(--danger); font-size: 19px; }
+    .modal-card.primary-top h3 { color: var(--primary); }
     body.dark .modal-card h3 { color: #FCA5A5; }
+    body.dark .modal-card.primary-top h3 { color: var(--ice); }
     .modal-card p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; }
+    .modal-field { margin-bottom: 10px; }
+    .modal-field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .modal-field input, .modal-field select { width: 100%; }
     .modal-table-wrap { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   </style>
@@ -159,7 +179,7 @@
       </div>
     </div>
 
-    <!-- Banner Peringatan Jam Kerja Mingguan -->
+    <!-- Banner Peringatan Jam Kerja Kurang -->
     <div id="alertBanner" class="alert-banner hide">
       <div>
         <strong id="alertTitle">Peringatan Jam Kerja Kurang!</strong>
@@ -168,16 +188,19 @@
       <button class="btn btn-danger" onclick="bukaRekapKurang()">Lihat Detail</button>
     </div>
 
+    <!-- Filter Utama Riwayat Absensi -->
     <div class="card">
       <div class="filters">
-        <div><label>Dari Tanggal</label><input type="date" id="fFrom" /></div>
-        <div><label>Sampai Tanggal</label><input type="date" id="fTo" /></div>
+        <div><label>Dari Tanggal (Log)</label><input type="date" id="fFrom" /></div>
+        <div><label>Sampai Tanggal (Log)</label><input type="date" id="fTo" /></div>
         <div>
           <label>Jenis</label>
           <select id="fJenis">
             <option value="">SEMUA</option>
             <option value="MASUK">MASUK</option>
             <option value="PULANG">PULANG</option>
+            <option value="LEMBUR MASUK">LEMBUR MASUK</option>
+            <option value="LEMBUR PULANG">LEMBUR PULANG</option>
           </select>
         </div>
         <div>
@@ -185,21 +208,27 @@
           <select id="fLokasi"><option value="">SEMUA LOKASI</option></select>
         </div>
         <div><label>Cari Nama / Zone</label><input type="text" id="fSearch" placeholder="Ketik kata kunci..." /></div>
-        <div><button class="btn btn-navy" style="width:100%;" onclick="loadDashboard(true)">Muat Data</button></div>
+        <div><button class="btn btn-navy" style="width:100%;" onclick="loadDashboard(true, false)">Muat Data</button></div>
       </div>
     </div>
 
+    <!-- KPI Cards -->
     <div class="kpis">
       <div class="kpi"><div class="label">Total SDM</div><div class="val" id="kSdm">0</div></div>
       <div class="kpi"><div class="label">Total Log (Filter)</div><div class="val" id="kLog">0</div></div>
-      <div class="kpi"><div class="label">Absen Masuk</div><div class="val" id="kMasuk">0</div></div>
-      <div class="kpi"><div class="label">Absen Pulang</div><div class="val" id="kPulang">0</div></div>
-      <div class="kpi warn"><div class="label">Terlambat</div><div class="val" id="kTelat">0</div></div>
+      <div class="kpi"><div class="label">Absen Masuk</div><div class="val" id="kMasuk">0</div><div class="sub" id="kMasukSub"></div></div>
+      <div class="kpi"><div class="label">Absen Pulang</div><div class="val" id="kPulang">0</div><div class="sub" id="kPulangSub"></div></div>
+      <div class="kpi warn" onclick="switchTab('log')"><div class="label">Terlambat</div><div class="val" id="kTelat">0</div></div>
+      <div class="kpi danger" onclick="bukaRekapKurang()"><div class="label">Tdk Absen Plg (&gt;18j)</div><div class="val" id="kTdkPlg">0</div></div>
       <div class="kpi"><div class="label">Belum Absen Masuk</div><div class="val" id="kBelum">0</div></div>
-      <div class="kpi ok"><div class="label">Total Jam (Filter)</div><div class="val" id="kJamFilter">0j 0m</div></div>
-      <div class="kpi danger" onclick="bukaRekapKurang()" title="Klik untuk membuka Rekap Jam Mingguan">
-        <div class="label" id="kKurangLabel">Kurang &lt;40 Jam/Mgg</div>
+      <div class="kpi ok"><div class="label">Total Jam (Filter)</div><div class="val" id="kJamFilter">0j 0m</div><div class="sub" id="kJamSub"></div></div>
+      <div class="kpi danger" onclick="bukaRekapKurang()" title="Klik untuk membuka Rekap Jam">
+        <div class="label" id="kKurangLabel">Kurang Target</div>
         <div class="val" id="kKurang">0</div>
+      </div>
+      <div class="kpi warn" onclick="switchTab('lembur')" title="Klik untuk membuka Approval Lembur">
+        <div class="label">Pending Lembur</div>
+        <div class="val" id="kPendingLmb">0</div>
       </div>
     </div>
 
@@ -208,42 +237,112 @@
         <button class="tab active" id="tabLog" onclick="switchTab('log')">Riwayat Absensi</button>
         <button class="tab" id="tabBelum" onclick="switchTab('belum')">Belum Absen Masuk</button>
         <button class="tab" id="tabRekap" onclick="switchTab('rekap')">
-          Rekap Jam Mingguan
+          Rekap Jam Mingguan / Bulanan
           <span id="tabRekapBadge" class="tab-badge hide">0</span>
+        </button>
+        <button class="tab" id="tabLembur" onclick="switchTab('lembur')">
+          Approval Lembur
+          <span id="tabLemburBadge" class="tab-badge amber hide">0</span>
         </button>
       </div>
 
+      <!-- Kontrol Rekap Mingguan / Bulanan + Range Tanggal -->
       <div id="rekapControls" class="rekap-controls hide">
-        <label>
-          Min. Jam / Minggu:
-          <input type="number" id="fMinHours" value="40" min="1" max="168" step="0.5" />
-          jam
-        </label>
-        <label>
-          <input type="checkbox" id="fOnlyShort" />
-          Hanya yang kurang dari target
-        </label>
-        <label>
-          <input type="checkbox" id="fIncludeZero" />
-          Sertakan karyawan tanpa log (0 jam)
-        </label>
+        <div class="ctrl-group">
+          <span>Mode Rekap</span>
+          <select id="rMode">
+            <option value="mingguan">Mingguan (Sen–Min)</option>
+            <option value="bulanan">Bulanan (40 jam × 1 bulan kerja)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group" id="rRangeFromWrap">
+          <span>Range Dari Tanggal</span>
+          <input type="date" id="rFrom" />
+        </div>
+        <div class="ctrl-group" id="rRangeToWrap">
+          <span>Range Sampai Tanggal</span>
+          <input type="date" id="rTo" />
+        </div>
+
+        <div class="ctrl-group hide" id="rMonthWrap">
+          <span>Pilih Bulan</span>
+          <input type="month" id="rMonth" />
+        </div>
+        <div class="ctrl-group hide" id="rMonthBasisWrap">
+          <span>Hitungan 1 Bulan Kerja</span>
+          <select id="rMonthBasis">
+            <option value="4">4 Minggu (40 × 4 = 160 jam)</option>
+            <option value="4.33">4,33 Minggu (40 × 4,33 = 173,2 jam)</option>
+            <option value="workdays">Hari Kerja Sen–Jum ÷ 5</option>
+            <option value="custom">Custom Jumlah Minggu</option>
+          </select>
+        </div>
+        <div class="ctrl-group hide" id="rCustomWeeksWrap">
+          <span>Jml Minggu</span>
+          <input type="number" id="rCustomWeeks" value="4" min="0.5" max="6" step="0.1" style="width:82px;" />
+        </div>
+
+        <div class="ctrl-group">
+          <span>Min. Jam / Minggu</span>
+          <input type="number" id="fMinHours" value="40" min="1" max="168" step="0.5" style="width:84px;" />
+        </div>
+
+        <div class="ctrl-group">
+          <span>&nbsp;</span>
+          <button class="btn btn-navy" onclick="muatDataRekap()">Muat Rekap</button>
+        </div>
+
+        <div class="ctrl-checks">
+          <label><input type="checkbox" id="fOnlyShort" /> Hanya yang kurang dari target</label>
+          <label><input type="checkbox" id="fIncludeZero" /> Sertakan karyawan tanpa log (0 jam)</label>
+          <span class="target-pill" id="targetPill">Target: 40 jam/minggu</span>
+        </div>
+      </div>
+
+      <!-- Kontrol Approval Lembur -->
+      <div id="lemburControls" class="rekap-controls hide">
+        <div class="ctrl-group">
+          <span>Filter Status</span>
+          <select id="lStatusFilter">
+            <option value="">SEMUA STATUS</option>
+            <option value="PENDING">PENDING</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+            <option value="SELESAI">SELESAI</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span>&nbsp;</span>
+          <button class="btn btn-navy" onclick="loadDashboard(false, true)">Refresh</button>
+        </div>
+        <div class="ctrl-group">
+          <span>&nbsp;</span>
+          <button class="btn btn-amber" onclick="bukaModalTambahLembur()">+ Tambah &amp; Approve Lembur Langsung</button>
+        </div>
+        <div class="ctrl-checks" style="border-top:none;padding-top:0;">
+          <small style="color:var(--muted);">Jika di-<strong>Approve</strong>: karyawan bisa mengisi <strong>LEMBUR MASUK</strong>, batas 18 jam tidak berlaku, dan absen pulang otomatis diganti <strong>LEMBUR PULANG</strong>.</small>
+        </div>
       </div>
 
       <div id="tableNote" class="note"></div>
 
+      <!-- Panel Riwayat Absensi -->
       <div class="table-wrap" id="panelLog">
         <table>
           <thead>
             <tr>
               <th>Tanggal</th><th>Jam</th><th>Nama</th><th>Posisi</th><th>Zone</th>
               <th>Jenis</th><th>Jadwal</th><th>Status</th><th>Telat (m)</th>
-              <th>Jam Kerja</th><th>Lokasi</th><th>Jarak (m)</th><th>Akurasi (m)</th><th>Foto</th>
+              <th>Jam Kerja</th><th>Status Sesi</th><th>Lokasi</th><th>Jarak (m)</th><th>Akurasi (m)</th>
+              <th>ID Lembur</th><th>Foto</th>
             </tr>
           </thead>
           <tbody id="tbodyLog"></tbody>
         </table>
       </div>
 
+      <!-- Panel Belum Absen Masuk -->
       <div class="table-wrap hide" id="panelBelum">
         <table>
           <thead>
@@ -253,22 +352,38 @@
         </table>
       </div>
 
+      <!-- Panel Rekap Jam Mingguan / Bulanan -->
       <div class="table-wrap hide" id="panelRekap">
         <table>
           <thead>
             <tr>
-              <th>Periode Minggu (Sen–Min)</th><th>Nama</th><th>Posisi</th><th>Zone</th>
-              <th>Hari Masuk</th><th>Sesi Lengkap</th><th>Belum Pulang</th>
-              <th>Total Jam Kerja</th><th>Kurang / Lebih</th><th>Status</th>
+              <th>Periode</th><th>Nama</th><th>Posisi</th><th>Zone</th>
+              <th>Hari Masuk</th><th>Sesi Lengkap</th><th>Aktif / Blm Plg</th><th>Tdk Absen Plg (&gt;18j)</th>
+              <th>Jam Reguler</th><th>Jam Lembur</th><th>Total Jam Kerja</th>
+              <th>Kurang / Lebih</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="tbodyRekap"></tbody>
         </table>
       </div>
+
+      <!-- Panel Approval Lembur -->
+      <div class="table-wrap hide" id="panelLembur">
+        <table>
+          <thead>
+            <tr>
+              <th>Tgl Lembur</th><th>Waktu Pengajuan</th><th>Nama</th><th>Posisi</th><th>Zone</th>
+              <th>Sumber</th><th>Alasan</th><th>Status</th>
+              <th>Mulai Lembur</th><th>Selesai Lembur</th><th>Diproses Oleh / Catatan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyLembur"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <!-- Pop-up Alert Jam Kerja Kurang -->
+  <!-- Modal Alert Jam Kerja Kurang -->
   <div id="alertModal" class="modal-bg hide" onclick="if(event.target===this)tutupAlertModal()">
     <div class="modal-card">
       <h3 id="modalTitle">Peringatan Jam Kerja Kurang!</h3>
@@ -276,16 +391,44 @@
       <div class="modal-table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Periode Minggu</th><th>Nama</th><th>Total Jam</th><th>Kurang</th><th>Catatan</th>
-            </tr>
+            <tr><th>Periode</th><th>Nama</th><th>Total Jam</th><th>Kurang</th><th>Catatan</th></tr>
           </thead>
           <tbody id="modalListBody"></tbody>
         </table>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-navy" onclick="tutupAlertModal(); bukaRekapKurang();">Lihat Rekap Mingguan</button>
+        <button class="btn btn-navy" onclick="tutupAlertModal(); bukaRekapKurang();">Lihat Rekap</button>
         <button class="btn btn-sky" onclick="tutupAlertModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah & Approve Lembur Langsung -->
+  <div id="addLemburModal" class="modal-bg hide" onclick="if(event.target===this)tutupModalTambahLembur()">
+    <div class="modal-card primary-top">
+      <h3>Tambah &amp; Approve Lembur Langsung</h3>
+      <p>Karyawan yang dipilih langsung berstatus <strong>APPROVED</strong> sehingga dapat mengisi LEMBUR MASUK &amp; LEMBUR PULANG (bebas batas 18 jam).</p>
+      <div class="modal-field">
+        <label>Cari / Pilih Karyawan</label>
+        <input type="text" id="mLmbFilter" placeholder="Ketik untuk memfilter nama..." style="margin-bottom:6px;" />
+        <select id="mLmbNama"></select>
+      </div>
+      <div class="modal-field">
+        <label>Tanggal Lembur</label>
+        <input type="date" id="mLmbTanggal" />
+      </div>
+      <div class="modal-field">
+        <label>Alasan / Keperluan Lembur</label>
+        <textarea id="mLmbAlasan" rows="2" placeholder="Contoh: Perbantuan bongkar muat / lembur closing bulanan"></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Catatan Admin (Opsional)</label>
+        <input type="text" id="mLmbCatatan" placeholder="Catatan tambahan..." />
+      </div>
+      <div id="mLmbErr" class="err" style="margin-bottom:10px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-sky" onclick="tutupModalTambahLembur()">Batal</button>
+        <button class="btn btn-ok" id="btnSimpanLmb" onclick="simpanTambahLembur()">Simpan &amp; Approve</button>
       </div>
     </div>
   </div>
@@ -294,25 +437,35 @@
   <script>
     const API_URL = window.APP_CONFIG.API_URL;
     const DAY_MS = 86400000;
-    const MAX_SHIFT_MINUTES = 20 * 60; // Batas pasangan shift malam maks 20 jam
+    let MAX_SHIFT_HOURS = 18;
+    let MAX_SHIFT_MINUTES = 18 * 60;
+    let serverNowMs = Date.now();
 
     let token = sessionStorage.getItem('ADMIN_TOKEN') || '';
-    let rawWeekRows = [];     // Semua log rentang minggu penuh + 1 hari buffer
-    let allRows = [];         // Log sesuai rentang filter Dari–Sampai tanggal
+    let rawAllRows = [];       // Semua log yang ditarik untuk span aktif (termasuk buffer)
+    let allRows = [];          // Log dalam filter Dari–Sampai (Riwayat Absensi)
     let allSDM = [];
+    let allLembur = [];        // Seluruh baris REQUEST_LEMBUR
     let activeFrom = '';
     let activeTo = '';
-    let targetWeeks = [];     // Daftar tanggal Senin untuk setiap minggu yang dicakup filter
+    let fetchedFrom = '';
+    let fetchedTo = '';
+    let rekapPeriods = [];     // Daftar periode minggu atau bulan
 
     let filteredRows = [];
     let filteredBelum = [];
-    let filteredWeekly = [];
-    let shortWeeklyAll = [];  // Semua baris kurang jam (dipakai untuk badge/alert)
+    let filteredRekap = [];
+    let shortRekapAll = [];
+    let filteredLembur = [];
     let activeTab = 'log';
 
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
     document.getElementById('fFrom').value = today;
     document.getElementById('fTo').value = today;
+    document.getElementById('rFrom').value = today;
+    document.getElementById('rTo').value = today;
+    document.getElementById('rMonth').value = today.slice(0, 7);
+    document.getElementById('mLmbTanggal').value = today;
 
     function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
     function esc(s) {
@@ -320,7 +473,7 @@
     }
     function toggleTheme() { document.body.classList.toggle('dark'); }
 
-    // --- Utilitas Tanggal & Durasi (UTC-safe agar tidak geser zona waktu) ---
+    // --- Utilitas Tanggal & Durasi WIB (UTC+7 tanpa DST) ---
     function parseDateUTC(dateStr) {
       const s = String(dateStr || '').trim();
       let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -328,6 +481,13 @@
       m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
       return null;
+    }
+
+    function parseDateTimeWIB(dateStr, timeStr) {
+      const dm = String(dateStr || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      const tm = String(timeStr || '').trim().match(/^(\d{1,2})[:\.](\d{2})(?:[:\.](\d{2}))?/);
+      if (!dm || !tm) return null;
+      return Date.UTC(+dm[1], +dm[2] - 1, +dm[3], +tm[1] - 7, +tm[2], tm[3] ? +tm[3] : 0);
     }
 
     function formatDateUTC(ms) {
@@ -342,6 +502,13 @@
       return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
     }
 
+    function formatMonthLabel(ymStr) {
+      const namaBln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const m = String(ymStr || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ymStr;
+      return `${namaBln[+m[2] - 1] || m[2]} ${m[1]}`;
+    }
+
     function addDaysStr(dateStr, days) {
       const ms = parseDateUTC(dateStr);
       return ms === null ? dateStr : formatDateUTC(ms + days * DAY_MS);
@@ -350,7 +517,7 @@
     function getWeekStartMonday(dateStr) {
       const ms = parseDateUTC(dateStr);
       if (ms === null) return '';
-      const day = new Date(ms).getUTCDay(); // 0=Minggu, 1=Senin, ..., 6=Sabtu
+      const day = new Date(ms).getUTCDay();
       const diff = day === 0 ? -6 : 1 - day;
       return formatDateUTC(ms + diff * DAY_MS);
     }
@@ -363,19 +530,33 @@
       let cur = parseDateUTC(startWk);
       const end = parseDateUTC(endWk);
       while (cur <= end) {
-        res.push(formatDateUTC(cur));
+        const ws = formatDateUTC(cur);
+        res.push({ key: ws, start: ws, end: addDaysStr(ws, 6), label: `${formatDateID(ws)} – ${formatDateID(addDaysStr(ws, 6))}` });
         cur += 7 * DAY_MS;
       }
       return res;
     }
 
-    function parseTimeToSeconds(timeStr) {
-      const s = String(timeStr || '').trim();
-      const m = s.match(/^(\d{1,2})[:\.](\d{2})(?:[:\.](\d{2}))?/);
+    function getMonthBounds(ymStr) {
+      const m = String(ymStr || '').match(/^(\d{4})-(\d{2})$/);
       if (!m) return null;
-      const hh = +m[1], mm = +m[2], ss = m[3] ? +m[3] : 0;
-      if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
-      return hh * 3600 + mm * 60 + ss;
+      const y = +m[1], mo = +m[2];
+      const startMs = Date.UTC(y, mo - 1, 1);
+      const endMs = Date.UTC(y, mo, 0);
+      const days = new Date(endMs).getUTCDate();
+      let workdays = 0;
+      for (let d = 1; d <= days; d++) {
+        const wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+        if (wd >= 1 && wd <= 5) workdays++;
+      }
+      return {
+        ym: ymStr,
+        start: formatDateUTC(startMs),
+        end: formatDateUTC(endMs),
+        workdays: workdays,
+        totalDays: days,
+        label: formatMonthLabel(ymStr)
+      };
     }
 
     function formatDurasi(menit) {
@@ -389,21 +570,75 @@
       return (Number(menit || 0) / 60).toFixed(2);
     }
 
-    function getMinHours() {
-      const v = parseFloat(document.getElementById('fMinHours').value);
-      return !isNaN(v) && v > 0 ? v : 40;
+    function getTargetConfig() {
+      const mode = document.getElementById('rMode').value;
+      const baseWeeklyHours = parseFloat(document.getElementById('fMinHours').value);
+      const base = !isNaN(baseWeeklyHours) && baseWeeklyHours > 0 ? baseWeeklyHours : 40;
+
+      if (mode === 'mingguan') {
+        return {
+          mode: 'mingguan',
+          baseHours: base,
+          targetHours: base,
+          targetMinutes: Math.round(base * 60),
+          multiplierText: '1 minggu',
+          labelShort: `Kurang <${base}j/Mgg`,
+          pillText: `Target: ${base} jam/minggu (Sen–Min)`
+        };
+      }
+
+      const mb = getMonthBounds(document.getElementById('rMonth').value);
+      const basis = document.getElementById('rMonthBasis').value;
+      let mult = 4;
+      let multText = '4 minggu';
+      if (basis === '4.33') {
+        mult = 4.33;
+        multText = '4,33 minggu';
+      } else if (basis === 'workdays' && mb) {
+        mult = mb.workdays / 5;
+        multText = `${mb.workdays} hr kerja ÷ 5 = ${mult.toFixed(2)} mgg`;
+      } else if (basis === 'custom') {
+        const cw = parseFloat(document.getElementById('rCustomWeeks').value);
+        mult = !isNaN(cw) && cw > 0 ? cw : 4;
+        multText = `${mult} minggu (custom)`;
+      }
+      const totalH = Math.round(base * mult * 100) / 100;
+      return {
+        mode: 'bulanan',
+        baseHours: base,
+        targetHours: totalH,
+        targetMinutes: Math.round(totalH * 60),
+        multiplierText: multText,
+        labelShort: `Kurang <${totalH}j/Bln`,
+        pillText: `Target Bulanan: ${base} jam × ${multText} = ${totalH} jam`
+      };
     }
 
-    // --- Pasangkan MASUK & PULANG secara kronologis per karyawan ---
-    function pairAttendanceSessions(rows) {
-      const byEmp = new Map();
+    function isSessionCoveredByLembur(sessionStartDate, lemburTanggal) {
+      if (!sessionStartDate || !lemburTanggal) return false;
+      return sessionStartDate >= addDaysStr(lemburTanggal, -1) && sessionStartDate <= addDaysStr(lemburTanggal, 1);
+    }
 
+    // --- Pasangkan MASUK / LEMBUR MASUK / PULANG / LEMBUR PULANG ---
+    function pairAttendanceSessions(rows) {
+      const lemburByEmp = new Map();
+      const lemburById = new Map();
+      allLembur.forEach((l) => {
+        lemburById.set(l.idRequest, l);
+        const k = norm(l.nama);
+        if (!lemburByEmp.has(k)) lemburByEmp.set(k, []);
+        lemburByEmp.get(k).push(l);
+      });
+
+      const byEmp = new Map();
       rows.forEach((r) => {
-        const dMs = parseDateUTC(r.tanggal);
-        const tSec = parseTimeToSeconds(r.jam);
-        r._tsMs = (dMs !== null && tSec !== null) ? dMs + tSec * 1000 : null;
+        r._tsMs = parseDateTimeWIB(r.tanggal, r.jam);
         r._durasiMenit = null;
+        r._regMenit = 0;
+        r._lemburMenit = 0;
         r._paired = false;
+        r._isStandaloneLemburMasuk = false;
+        r._isOvertimeSession = false;
         r._statusSesi = '';
         r._pairInfo = '';
         r._pairClock = '';
@@ -413,73 +648,206 @@
         byEmp.get(key).push(r);
       });
 
-      byEmp.forEach((empRows) => {
+      byEmp.forEach((empRows, empKey) => {
+        const empLembur = (lemburByEmp.get(empKey) || []).filter(l => l.status === 'APPROVED');
+
         empRows.sort((a, b) => {
           const ta = a._tsMs !== null ? a._tsMs : 0;
           const tb = b._tsMs !== null ? b._tsMs : 0;
           if (ta !== tb) return ta - tb;
-          // Jika jam persis sama, dahulukan MASUK
-          return norm(a.jenis) === 'MASUK' ? -1 : 1;
+          const order = { 'MASUK': 1, 'LEMBUR MASUK': 2, 'PULANG': 3, 'LEMBUR PULANG': 4 };
+          return (order[norm(a.jenis)] || 9) - (order[norm(b.jenis)] || 9);
         });
 
-        let openMasuk = null;
+        let open = null; // { masukRow, lemburMasukRow, startMs, startDate, overtimeApproved }
         for (const r of empRows) {
-          const jenis = norm(r.jenis);
-          if (jenis === 'MASUK') {
-            if (openMasuk) {
-              openMasuk._statusSesi = 'BELUM_PULANG';
+          const j = norm(r.jenis);
+          if (j === 'MASUK') {
+            if (open) {
+              if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+              if (open.lemburMasukRow) open.lemburMasukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
             }
-            openMasuk = r;
-          } else if (jenis === 'PULANG') {
-            if (openMasuk && openMasuk._tsMs !== null && r._tsMs !== null) {
-              const diffMin = Math.floor((r._tsMs - openMasuk._tsMs) / 60000);
-              if (diffMin >= 0 && diffMin <= MAX_SHIFT_MINUTES) {
-                r._durasiMenit = diffMin;
-                r._statusSesi = 'SELESAI';
-                const lintas = openMasuk.tanggal !== r.tanggal ? ' (+1 hr)' : '';
-                r._pairInfo = `${openMasuk.tanggal} ${openMasuk.jam} → ${r.tanggal} ${r.jam}${lintas}`;
+            open = {
+              masukRow: r,
+              lemburMasukRow: null,
+              startMs: r._tsMs,
+              startDate: r.tanggal,
+              overtimeApproved: false
+            };
+          } else if (j === 'LEMBUR MASUK') {
+            const reqRef = r.idLembur ? lemburById.get(r.idLembur) : null;
+            const refDate = reqRef ? reqRef.tanggal : r.tanggal;
+            const canAttach = open && !open.lemburMasukRow &&
+              (isSessionCoveredByLembur(open.startDate, refDate) ||
+               (open.startMs !== null && r._tsMs !== null && (r._tsMs - open.startMs) <= MAX_SHIFT_MS));
 
-                openMasuk._paired = true;
-                openMasuk._durasiMenit = diffMin;
-                openMasuk._statusSesi = 'SELESAI';
-                openMasuk._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
-                openMasuk._pairInfo = r._pairInfo;
-                openMasuk = null;
+            if (canAttach) {
+              open.lemburMasukRow = r;
+              open.overtimeApproved = true;
+              r._isOvertimeSession = true;
+              if (open.masukRow) open.masukRow._isOvertimeSession = true;
+            } else {
+              if (open) {
+                if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+                if (open.lemburMasukRow) open.lemburMasukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+              }
+              open = {
+                masukRow: null,
+                lemburMasukRow: r,
+                startMs: r._tsMs,
+                startDate: r.tanggal,
+                overtimeApproved: true
+              };
+              r._isStandaloneLemburMasuk = true;
+              r._isOvertimeSession = true;
+            }
+          } else if (j === 'PULANG') {
+            if (open && open.startMs !== null && r._tsMs !== null) {
+              const diffMin = Math.floor((r._tsMs - open.startMs) / 60000);
+              if (open.overtimeApproved || (diffMin >= 0 && diffMin <= MAX_SHIFT_MINUTES)) {
+                r._durasiMenit = Math.max(0, diffMin);
+                r._regMenit = open.lemburMasukRow && open.masukRow
+                  ? Math.max(0, Math.floor((open.lemburMasukRow._tsMs - open.masukRow._tsMs) / 60000))
+                  : (open.masukRow ? r._durasiMenit : 0);
+                r._lemburMenit = open.lemburMasukRow
+                  ? Math.max(0, Math.floor((r._tsMs - open.lemburMasukRow._tsMs) / 60000))
+                  : 0;
+                r._statusSesi = open.overtimeApproved ? 'SELESAI_LEMBUR' : 'SELESAI';
+                const startRow = open.masukRow || open.lemburMasukRow;
+                const lintas = startRow.tanggal !== r.tanggal ? ' (+hr)' : '';
+                r._pairInfo = `${startRow.tanggal} ${startRow.jam} → ${r.tanggal} ${r.jam}${lintas}`;
+                r._isOvertimeSession = open.overtimeApproved;
+
+                if (open.masukRow) {
+                  open.masukRow._paired = true;
+                  open.masukRow._durasiMenit = r._durasiMenit;
+                  open.masukRow._regMenit = r._regMenit;
+                  open.masukRow._lemburMenit = r._lemburMenit;
+                  open.masukRow._statusSesi = r._statusSesi;
+                  open.masukRow._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
+                  open.masukRow._pairInfo = r._pairInfo;
+                }
+                if (open.lemburMasukRow) {
+                  open.lemburMasukRow._paired = true;
+                  open.lemburMasukRow._durasiMenit = r._lemburMenit;
+                  open.lemburMasukRow._statusSesi = r._statusSesi;
+                  open.lemburMasukRow._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
+                  open.lemburMasukRow._pairInfo = r._pairInfo;
+                }
+                open = null;
               } else {
-                openMasuk._statusSesi = 'BELUM_PULANG';
+                if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+                if (open.lemburMasukRow) open.lemburMasukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
                 r._statusSesi = 'TANPA_MASUK';
-                openMasuk = null;
+                open = null;
               }
             } else {
-              if (openMasuk) {
-                openMasuk._statusSesi = 'BELUM_PULANG';
-                openMasuk = null;
+              if (open) {
+                if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+                open = null;
+              }
+              r._statusSesi = 'TANPA_MASUK';
+            }
+          } else if (j === 'LEMBUR PULANG') {
+            if (open && open.startMs !== null && r._tsMs !== null && r._tsMs >= open.startMs) {
+              // Aturan 18 jam TIDAK berlaku untuk LEMBUR PULANG!
+              const totalMin = Math.max(0, Math.floor((r._tsMs - open.startMs) / 60000));
+              let regMin = 0, lmbMin = 0;
+              if (open.masukRow && open.lemburMasukRow && open.lemburMasukRow._tsMs !== null) {
+                regMin = Math.max(0, Math.floor((open.lemburMasukRow._tsMs - open.masukRow._tsMs) / 60000));
+                lmbMin = Math.max(0, Math.floor((r._tsMs - open.lemburMasukRow._tsMs) / 60000));
+              } else if (!open.masukRow && open.lemburMasukRow) {
+                regMin = 0;
+                lmbMin = totalMin;
+              } else {
+                regMin = totalMin;
+                lmbMin = 0;
+              }
+              r._durasiMenit = regMin + lmbMin;
+              r._regMenit = regMin;
+              r._lemburMenit = lmbMin;
+              r._statusSesi = 'SELESAI_LEMBUR';
+              r._isOvertimeSession = true;
+
+              const startRow = open.masukRow || open.lemburMasukRow;
+              const lintas = startRow.tanggal !== r.tanggal ? ' (+hr)' : '';
+              r._pairInfo = `${startRow.tanggal} ${startRow.jam} → ${r.tanggal} ${r.jam}${lintas}`;
+
+              if (open.masukRow) {
+                open.masukRow._paired = true;
+                open.masukRow._durasiMenit = r._durasiMenit;
+                open.masukRow._regMenit = regMin;
+                open.masukRow._lemburMenit = lmbMin;
+                open.masukRow._statusSesi = 'SELESAI_LEMBUR';
+                open.masukRow._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
+                open.masukRow._pairInfo = r._pairInfo;
+                open.masukRow._isOvertimeSession = true;
+              }
+              if (open.lemburMasukRow) {
+                open.lemburMasukRow._paired = true;
+                open.lemburMasukRow._durasiMenit = lmbMin;
+                open.lemburMasukRow._statusSesi = 'SELESAI_LEMBUR';
+                open.lemburMasukRow._pairClock = `${String(r.jam || '').slice(0, 5)}${lintas}`;
+                open.lemburMasukRow._pairInfo = r._pairInfo;
+              }
+              open = null;
+            } else {
+              if (open) {
+                if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+                open = null;
               }
               r._statusSesi = 'TANPA_MASUK';
             }
           }
         }
-        if (openMasuk) {
-          openMasuk._statusSesi = 'BELUM_PULANG';
+
+        // Evaluasi sesi yang masih terbuka hingga sekarang
+        if (open) {
+          const coveredByApproved = empLembur.some(l => isSessionCoveredByLembur(open.startDate, l.tanggal));
+          const otActive = open.overtimeApproved || coveredByApproved;
+          const elapsedMs = open.startMs !== null ? (serverNowMs - open.startMs) : 0;
+
+          if (!otActive && elapsedMs > MAX_SHIFT_MS) {
+            if (open.masukRow) open.masukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+            if (open.lemburMasukRow) open.lemburMasukRow._statusSesi = 'TIDAK_ABSEN_PULANG';
+          } else {
+            const st = otActive ? 'LEMBUR_AKTIF' : 'BELUM_PULANG';
+            if (open.masukRow) {
+              open.masukRow._statusSesi = st;
+              open.masukRow._isOvertimeSession = otActive;
+            }
+            if (open.lemburMasukRow) open.lemburMasukRow._statusSesi = st;
+          }
         }
       });
     }
 
-    // --- Hitung Rekap Total Jam Mingguan (Senin–Minggu) ---
-    function buildWeeklySummary(includeZero) {
-      const targetWeekSet = new Set(targetWeeks);
+    // --- Rekap Mingguan atau Bulanan ---
+    function buildRekapSummary(includeZero) {
+      const mode = document.getElementById('rMode').value;
       const sdmMap = new Map();
-      allSDM.forEach((s) => sdmMap.set(norm(s.nama), s));
+      allSDM.forEach(s => sdmMap.set(norm(s.nama), s));
 
       const map = new Map();
-      function getBucket(wk, empNameRaw, fallbackRow) {
+      function getPeriodForDate(tgl) {
+        if (mode === 'mingguan') {
+          const ws = getWeekStartMonday(tgl);
+          return rekapPeriods.find(p => p.key === ws) || null;
+        }
+        const ym = String(tgl || '').slice(0, 7);
+        return rekapPeriods.find(p => p.key === ym) || null;
+      }
+
+      function getBucket(period, empNameRaw, fallbackRow) {
         const empKey = norm(empNameRaw);
-        const key = `${wk}|${empKey}`;
+        const key = `${period.key}|${empKey}`;
         if (!map.has(key)) {
           const sdm = sdmMap.get(empKey);
           map.set(key, {
-            weekStart: wk,
-            weekEnd: addDaysStr(wk, 6),
+            periodKey: period.key,
+            periodStart: period.start,
+            periodEnd: period.end,
+            periodLabel: period.label,
             nama: sdm ? sdm.nama : (fallbackRow ? fallbackRow.nama : empNameRaw),
             posisi: sdm ? sdm.posisi : (fallbackRow ? fallbackRow.posisi : '-'),
             cabang: sdm ? sdm.cabang : (fallbackRow ? fallbackRow.cabang : '-'),
@@ -489,39 +857,59 @@
             hariMasukSet: new Set(),
             sesiLengkap: 0,
             belumPulang: 0,
+            tidakAbsenPulang: 0,
             tanpaMasuk: 0,
+            regMenit: 0,
+            lemburMenit: 0,
             totalMenit: 0
           });
         }
         return map.get(key);
       }
 
-      rawWeekRows.forEach((r) => {
-        const wk = getWeekStartMonday(r.tanggal);
-        if (!wk || !targetWeekSet.has(wk)) return;
-        const jenis = norm(r.jenis);
-        if (jenis === 'MASUK') {
-          const b = getBucket(wk, r.nama, r);
+      rawAllRows.forEach((r) => {
+        const period = getPeriodForDate(r.tanggal);
+        if (!period) return;
+        const j = norm(r.jenis);
+        const b = getBucket(period, r.nama, r);
+        if (r.lokasi) b.lokasiLogSet.add(r.lokasi);
+
+        if (j === 'MASUK') {
           b.hariMasukSet.add(r.tanggal);
-          if (r.lokasi) b.lokasiLogSet.add(r.lokasi);
           if (r._paired && r._durasiMenit !== null) {
             b.sesiLengkap += 1;
+            b.regMenit += (r._regMenit || 0);
+            b.lemburMenit += (r._lemburMenit || 0);
             b.totalMenit += r._durasiMenit;
-          } else if (r._statusSesi === 'BELUM_PULANG') {
+          } else if (r._statusSesi === 'TIDAK_ABSEN_PULANG') {
+            b.tidakAbsenPulang += 1;
+          } else if (r._statusSesi === 'BELUM_PULANG' || r._statusSesi === 'LEMBUR_AKTIF') {
             b.belumPulang += 1;
           }
-        } else if (jenis === 'PULANG' && r._statusSesi === 'TANPA_MASUK') {
-          const b = getBucket(wk, r.nama, r);
-          if (r.lokasi) b.lokasiLogSet.add(r.lokasi);
+        } else if (j === 'LEMBUR MASUK') {
+          // Hanya hitung durasi di sini bila LEMBUR MASUK berdiri sendiri (tanpa MASUK reguler)
+          if (r._isStandaloneLemburMasuk) {
+            b.hariMasukSet.add(r.tanggal);
+            if (r._paired && r._durasiMenit !== null) {
+              b.sesiLengkap += 1;
+              b.lemburMenit += r._durasiMenit;
+              b.totalMenit += r._durasiMenit;
+            } else if (r._statusSesi === 'LEMBUR_AKTIF' || r._statusSesi === 'BELUM_PULANG') {
+              b.belumPulang += 1;
+            } else if (r._statusSesi === 'TIDAK_ABSEN_PULANG') {
+              b.tidakAbsenPulang += 1;
+            }
+          }
+        } else if ((j === 'PULANG' || j === 'LEMBUR PULANG') && r._statusSesi === 'TANPA_MASUK') {
           b.tanpaMasuk += 1;
         }
       });
 
       if (includeZero) {
-        targetWeeks.forEach((wk) => {
+        rekapPeriods.forEach((p) => {
           allSDM.forEach((s) => {
-            const key = `${wk}|${norm(s.nama)}`;
-            if (!map.has(key)) getBucket(wk, s.nama, null);
+            const key = `${p.key}|${norm(s.nama)}`;
+            if (!map.has(key)) getBucket(p, s.nama, null);
           });
         });
       }
@@ -529,11 +917,11 @@
       const list = Array.from(map.values()).map((b) => ({
         ...b,
         hariMasuk: b.hariMasukSet.size,
-        isOngoing: b.weekEnd >= today
+        isOngoing: b.periodEnd >= today
       }));
 
       list.sort((a, b) => {
-        if (a.weekStart !== b.weekStart) return b.weekStart.localeCompare(a.weekStart);
+        if (a.periodStart !== b.periodStart) return b.periodStart.localeCompare(a.periodStart);
         if (a.totalMenit !== b.totalMenit) return a.totalMenit - b.totalMenit;
         return a.nama.localeCompare(b.nama);
       });
@@ -565,7 +953,7 @@
         document.getElementById('adminPass').value = '';
         errEl.textContent = '';
         showDash();
-        loadDashboard(true);
+        loadDashboard(true, false);
       } catch (e) {
         errEl.textContent = 'Gagal terhubung ke server.';
       }
@@ -575,7 +963,7 @@
       if (e.key === 'Enter') loginAdmin();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') tutupAlertModal();
+      if (e.key === 'Escape') { tutupAlertModal(); tutupModalTambahLembur(); }
     });
 
     function showDash() {
@@ -594,7 +982,31 @@
       showLogin();
     }
 
-    async function loadDashboard(showPopupAlert) {
+    function computeRekapPeriods() {
+      const mode = document.getElementById('rMode').value;
+      if (mode === 'mingguan') {
+        const rf = document.getElementById('rFrom').value || document.getElementById('fFrom').value || today;
+        const rt = document.getElementById('rTo').value || document.getElementById('fTo').value || today;
+        const start = rf <= rt ? rf : rt;
+        const end = rf <= rt ? rt : rf;
+        rekapPeriods = getTargetWeeks(start, end);
+      } else {
+        const ym = document.getElementById('rMonth').value || today.slice(0, 7);
+        const mb = getMonthBounds(ym);
+        rekapPeriods = mb ? [{ key: mb.ym, start: mb.start, end: mb.end, label: `Bulan ${mb.label}` }] : [];
+      }
+    }
+
+    function muatDataRekap() {
+      if (document.getElementById('rMode').value === 'mingguan') {
+        const rf = document.getElementById('rFrom').value;
+        const rt = document.getElementById('rTo').value;
+        if (!rf || !rt || rf > rt) return alert('Range tanggal rekap tidak valid.');
+      }
+      loadDashboard(true, false);
+    }
+
+    async function loadDashboard(showPopupAlert, silentRekapSync) {
       const fFrom = document.getElementById('fFrom').value;
       const fTo = document.getElementById('fTo').value;
       if (!fFrom || !fTo) return alert('Isi Dari Tanggal dan Sampai Tanggal terlebih dahulu.');
@@ -602,18 +1014,31 @@
 
       activeFrom = fFrom;
       activeTo = fTo;
-      targetWeeks = getTargetWeeks(fFrom, fTo);
+      if (!silentRekapSync) {
+        // Sinkronisasi awal bila tanggal rekap belum pernah diubah manual
+        if (!fetchedFrom) {
+          document.getElementById('rFrom').value = fFrom;
+          document.getElementById('rTo').value = fTo;
+        }
+      }
+      computeRekapPeriods();
 
-      // Tarik rentang minggu penuh (Senin–Minggu) + 1 hari buffer untuk shift malam
-      const fetchFrom = addDaysStr(getWeekStartMonday(fFrom), -1);
-      const fetchTo = addDaysStr(getWeekStartMonday(fTo), 7);
+      // Hitung union span agar log harian & rekap mingguan/bulanan + shift lintas hari semuanya lengkap
+      let minD = activeFrom;
+      let maxD = activeTo;
+      rekapPeriods.forEach(p => {
+        if (p.start < minD) minD = p.start;
+        if (p.end > maxD) maxD = p.end;
+      });
+      fetchedFrom = addDaysStr(minD, -3);
+      fetchedTo = addDaysStr(maxD, 2);
 
       try {
         const res = await apiPost({
           action: 'getDashboard',
           token,
-          dateFrom: fetchFrom,
-          dateTo: fetchTo
+          dateFrom: fetchedFrom,
+          dateTo: fetchedTo
         });
         if (res.unauthorized) {
           sessionStorage.removeItem('ADMIN_TOKEN');
@@ -625,14 +1050,18 @@
         if (!res.ok) { alert(res.error); return; }
 
         document.getElementById('adminInfo').textContent = `Admin aktif: ${res.admin.nama} (${res.admin.id})`;
-        rawWeekRows = res.rows || [];
+        serverNowMs = res.serverNowMs || Date.now();
+        if (res.maxShiftHours) {
+          MAX_SHIFT_HOURS = res.maxShiftHours;
+          MAX_SHIFT_MINUTES = MAX_SHIFT_HOURS * 60;
+        }
+
+        rawAllRows = res.rows || [];
         allSDM = res.sdm || [];
+        allLembur = res.lemburList || [];
 
-        // Pasangkan masuk–pulang dari seluruh rentang minggu
-        pairAttendanceSessions(rawWeekRows);
-
-        // Baris tampilan harian/rentang filter
-        allRows = rawWeekRows.filter((r) => r.tanggal >= activeFrom && r.tanggal <= activeTo);
+        pairAttendanceSessions(rawAllRows);
+        allRows = rawAllRows.filter(r => r.tanggal >= activeFrom && r.tanggal <= activeTo);
 
         const fLok = document.getElementById('fLokasi');
         const prevLok = fLok.value;
@@ -640,13 +1069,38 @@
           (res.lokasiList || []).map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
         fLok.value = prevLok;
 
+        populateModalSDM();
         applyFilter(showPopupAlert === true);
       } catch (e) {
         alert('Gagal memuat data dashboard.');
       }
     }
 
-    ['fJenis', 'fLokasi', 'fSearch', 'fMinHours', 'fOnlyShort', 'fIncludeZero'].forEach(id => {
+    function syncRekapModeUI() {
+      const mode = document.getElementById('rMode').value;
+      const isBln = mode === 'bulanan';
+      const isCustom = isBln && document.getElementById('rMonthBasis').value === 'custom';
+      document.getElementById('rRangeFromWrap').classList.toggle('hide', isBln);
+      document.getElementById('rRangeToWrap').classList.toggle('hide', isBln);
+      document.getElementById('rMonthWrap').classList.toggle('hide', !isBln);
+      document.getElementById('rMonthBasisWrap').classList.toggle('hide', !isBln);
+      document.getElementById('rCustomWeeksWrap').classList.toggle('hide', !isCustom);
+      computeRekapPeriods();
+      applyFilter(false);
+    }
+
+    document.getElementById('rMode').addEventListener('change', () => {
+      syncRekapModeUI();
+      if (fetchedFrom) loadDashboard(false, true);
+    });
+    document.getElementById('rMonth').addEventListener('change', () => {
+      computeRekapPeriods();
+      if (fetchedFrom) loadDashboard(false, true);
+    });
+    document.getElementById('rMonthBasis').addEventListener('change', syncRekapModeUI);
+    document.getElementById('rCustomWeeks').addEventListener('input', () => applyFilter(false));
+
+    ['fJenis', 'fLokasi', 'fSearch', 'fMinHours', 'fOnlyShort', 'fIncludeZero', 'lStatusFilter'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener('input', () => applyFilter(false));
       el.addEventListener('change', () => applyFilter(false));
@@ -657,46 +1111,78 @@
       const up = st.toUpperCase();
       if (up.includes('TERLAMBAT')) return `<span class="pill late">${esc(st)}</span>`;
       if (up.includes('TEPAT WAKTU')) return `<span class="pill ontime">${esc(st)}</span>`;
+      if (up === 'LEMBUR MASUK') return `<span class="pill pending">${esc(st)}</span>`;
+      if (up === 'LEMBUR PULANG') return `<span class="pill done">${esc(st)}</span>`;
       if (up === 'PULANG') return esc(st);
       return `<span class="pill other">${esc(st)}</span>`;
     }
 
+    function sesiStatusBadge(r) {
+      const st = r._statusSesi;
+      if (st === 'SELESAI') return `<span class="pill ontime">Selesai</span>`;
+      if (st === 'SELESAI_LEMBUR') return `<span class="pill done">Selesai Lembur</span>`;
+      if (st === 'LEMBUR_AKTIF') return `<span class="pill approved">Lembur Aktif (Bebas ${MAX_SHIFT_HOURS}j)</span>`;
+      if (st === 'BELUM_PULANG') return `<span class="pill other">Belum Pulang</span>`;
+      if (st === 'TIDAK_ABSEN_PULANG') return `<span class="pill late">TIDAK ABSEN PULANG (&gt;${MAX_SHIFT_HOURS}j)</span>`;
+      if (st === 'TANPA_MASUK') return `<span class="pill other">Tanpa Masuk</span>`;
+      return '-';
+    }
+
     function jamKerjaCell(r) {
-      const jenis = norm(r.jenis);
-      if (jenis === 'PULANG') {
-        if (r._statusSesi === 'SELESAI' && r._durasiMenit !== null) {
-          return `<span class="pill ontime" title="${esc(r._pairInfo)}">${esc(formatDurasi(r._durasiMenit))}</span>`;
+      const j = norm(r.jenis);
+      if (j === 'PULANG' || j === 'LEMBUR PULANG') {
+        if ((r._statusSesi === 'SELESAI' || r._statusSesi === 'SELESAI_LEMBUR') && r._durasiMenit !== null) {
+          const breakTxt = (j === 'LEMBUR PULANG' && (r._regMenit > 0 || r._lemburMenit > 0))
+            ? `<div class="dur-sub">Reg: ${esc(formatDurasi(r._regMenit))} • Lmb: ${esc(formatDurasi(r._lemburMenit))}</div>`
+            : '';
+          return `<span class="pill ontime" title="${esc(r._pairInfo)}">${esc(formatDurasi(r._durasiMenit))}</span>${breakTxt}`;
         }
-        return `<span class="pill other">Tanpa Masuk</span>`;
+        return `<span class="dur-sub">-</span>`;
       }
-      if (jenis === 'MASUK') {
+      if (j === 'MASUK') {
         if (r._paired && r._durasiMenit !== null) {
           return `<span class="dur-sub" title="${esc(r._pairInfo)}">→ ${esc(r._pairClock)} (${esc(formatDurasi(r._durasiMenit))})</span>`;
         }
-        return `<span class="pill other">Belum Pulang</span>`;
+        return `<span class="dur-sub">-</span>`;
+      }
+      if (j === 'LEMBUR MASUK') {
+        if (r._paired && r._durasiMenit !== null) {
+          return `<span class="dur-sub" title="${esc(r._pairInfo)}">Lmb → ${esc(r._pairClock)} (${esc(formatDurasi(r._durasiMenit))})</span>`;
+        }
+        return `<span class="dur-sub">-</span>`;
       }
       return '-';
+    }
+
+    function lemburStatusBadge(st) {
+      const u = norm(st);
+      if (u === 'APPROVED') return `<span class="pill approved">APPROVED</span>`;
+      if (u === 'REJECTED') return `<span class="pill rejected">REJECTED</span>`;
+      if (u === 'SELESAI') return `<span class="pill done">SELESAI</span>`;
+      return `<span class="pill pending">PENDING</span>`;
     }
 
     function applyFilter(showPopupAlert) {
       const jenis = document.getElementById('fJenis').value;
       const lok = document.getElementById('fLokasi').value;
       const q = document.getElementById('fSearch').value.trim().toUpperCase();
-      const minHours = getMinHours();
-      const minMinutes = Math.round(minHours * 60);
       const onlyShort = document.getElementById('fOnlyShort').checked;
       const includeZero = document.getElementById('fIncludeZero').checked;
+      const lStatus = document.getElementById('lStatusFilter').value;
+      const tCfg = getTargetConfig();
 
-      // 1. Filter Riwayat Absensi (dalam rentang Dari–Sampai)
+      document.getElementById('targetPill').textContent = tCfg.pillText;
+
+      // 1. Riwayat Absensi
       filteredRows = allRows.filter(r => {
-        if (jenis && r.jenis !== jenis) return false;
+        if (jenis && norm(r.jenis) !== jenis) return false;
         if (lok && r.lokasi !== lok) return false;
         if (q && !(r.nama.toUpperCase().includes(q) || r.zone.toUpperCase().includes(q))) return false;
         return true;
       });
 
-      // 2. Filter Belum Absen Masuk (dalam rentang Dari–Sampai)
-      const masukSet = new Set(allRows.filter(r => norm(r.jenis) === 'MASUK').map(r => norm(r.nama)));
+      // 2. Belum Absen Masuk
+      const masukSet = new Set(allRows.filter(r => ['MASUK','LEMBUR MASUK'].includes(norm(r.jenis))).map(r => norm(r.nama)));
       filteredBelum = allSDM.filter(s => {
         if (masukSet.has(norm(s.nama))) return false;
         if (lok && !s.lokasi.includes(lok)) return false;
@@ -704,153 +1190,293 @@
         return true;
       });
 
-      // 3. Rekap Jam Mingguan (Senin–Minggu)
-      const weeklyBase = buildWeeklySummary(includeZero).filter(w => {
+      // 3. Rekap Mingguan / Bulanan
+      const rekapBase = buildRekapSummary(includeZero).filter(w => {
         if (lok && !w.lokasiList.includes(lok) && !w.lokasiLogSet.has(lok)) return false;
         if (q && !(w.nama.toUpperCase().includes(q) || w.zone.toUpperCase().includes(q))) return false;
         return true;
       });
+      shortRekapAll = rekapBase.filter(w => w.totalMenit < tCfg.targetMinutes);
+      filteredRekap = onlyShort ? shortRekapAll : rekapBase;
 
-      shortWeeklyAll = weeklyBase.filter(w => w.totalMenit < minMinutes);
-      filteredWeekly = onlyShort ? shortWeeklyAll : weeklyBase;
+      // 4. Filter Approval Lembur
+      filteredLembur = allLembur.filter(l => {
+        if (lStatus && norm(l.status) !== lStatus) return false;
+        if (q && !(l.nama.toUpperCase().includes(q) || l.zone.toUpperCase().includes(q))) return false;
+        return true;
+      });
+      const pendingCount = allLembur.filter(l => norm(l.status) === 'PENDING').length;
 
-      // 4. Total Jam Kerja pada baris filter (cegah hitung ganda saat JENIS=SEMUA)
-      let totalJamFilterMin = 0;
+      // 5. KPI Totals (cegah hitung ganda)
+      let totalRegMin = 0, totalLmbMin = 0;
       filteredRows.forEach(r => {
-        if (jenis === 'MASUK') {
-          if (r._paired && r._durasiMenit !== null) totalJamFilterMin += r._durasiMenit;
+        const j = norm(r.jenis);
+        if (jenis === 'MASUK' || jenis === 'LEMBUR MASUK') {
+          if (r._paired && r._durasiMenit !== null) {
+            if (j === 'MASUK') { totalRegMin += (r._regMenit || 0); totalLmbMin += (r._lemburMenit || 0); }
+            else { totalLmbMin += r._durasiMenit; }
+          }
         } else {
-          if (norm(r.jenis) === 'PULANG' && r._statusSesi === 'SELESAI' && r._durasiMenit !== null) {
-            totalJamFilterMin += r._durasiMenit;
+          if ((j === 'PULANG' || j === 'LEMBUR PULANG') &&
+              (r._statusSesi === 'SELESAI' || r._statusSesi === 'SELESAI_LEMBUR') &&
+              r._durasiMenit !== null) {
+            totalRegMin += (r._regMenit || 0);
+            totalLmbMin += (r._lemburMenit || 0);
           }
         }
       });
 
-      // 5. KPI Cards
+      const cntMasuk = filteredRows.filter(r => norm(r.jenis) === 'MASUK').length;
+      const cntLM = filteredRows.filter(r => norm(r.jenis) === 'LEMBUR MASUK').length;
+      const cntPulang = filteredRows.filter(r => norm(r.jenis) === 'PULANG').length;
+      const cntLP = filteredRows.filter(r => norm(r.jenis) === 'LEMBUR PULANG').length;
+      const cntTdkPlg = filteredRows.filter(r => norm(r.jenis) === 'MASUK' && r._statusSesi === 'TIDAK_ABSEN_PULANG').length;
+
       document.getElementById('kSdm').textContent = allSDM.length;
       document.getElementById('kLog').textContent = filteredRows.length;
-      document.getElementById('kMasuk').textContent = filteredRows.filter(r => norm(r.jenis) === 'MASUK').length;
-      document.getElementById('kPulang').textContent = filteredRows.filter(r => norm(r.jenis) === 'PULANG').length;
+      document.getElementById('kMasuk').textContent = cntMasuk;
+      document.getElementById('kMasukSub').textContent = cntLM ? `+${cntLM} Lembur Masuk` : '';
+      document.getElementById('kPulang').textContent = cntPulang;
+      document.getElementById('kPulangSub').textContent = cntLP ? `+${cntLP} Lembur Pulang` : '';
       document.getElementById('kTelat').textContent = filteredRows.filter(r => (r.statusKehadiran || '').includes('TERLAMBAT')).length;
+      document.getElementById('kTdkPlg').textContent = cntTdkPlg;
       document.getElementById('kBelum').textContent = filteredBelum.length;
-      document.getElementById('kJamFilter').textContent = formatDurasi(totalJamFilterMin);
-      document.getElementById('kKurangLabel').textContent = `Kurang <${minHours} Jam/Mgg`;
-      document.getElementById('kKurang').textContent = shortWeeklyAll.length;
+      document.getElementById('kJamFilter').textContent = formatDurasi(totalRegMin + totalLmbMin);
+      document.getElementById('kJamSub').textContent = totalLmbMin > 0 ? `Reg ${formatDurasi(totalRegMin)} • Lmb ${formatDurasi(totalLmbMin)}` : '';
+      document.getElementById('kKurangLabel').textContent = tCfg.labelShort;
+      document.getElementById('kKurang').textContent = shortRekapAll.length;
+      document.getElementById('kPendingLmb').textContent = pendingCount;
 
-      const badge = document.getElementById('tabRekapBadge');
-      if (shortWeeklyAll.length > 0) {
-        badge.textContent = shortWeeklyAll.length;
-        badge.classList.remove('hide');
-      } else {
-        badge.classList.add('hide');
-      }
+      const rBadge = document.getElementById('tabRekapBadge');
+      rBadge.textContent = shortRekapAll.length;
+      rBadge.classList.toggle('hide', shortRekapAll.length === 0);
+
+      const lBadge = document.getElementById('tabLemburBadge');
+      lBadge.textContent = pendingCount;
+      lBadge.classList.toggle('hide', pendingCount === 0);
 
       // 6. Render Tabel Riwayat Absensi
-      const shownLog = filteredRows.slice(0, 200);
+      const shownLog = filteredRows.slice(0, 250);
       document.getElementById('tbodyLog').innerHTML = shownLog.map(r => `
-        <tr>
+        <tr class="${r._statusSesi === 'TIDAK_ABSEN_PULANG' ? 'row-short' : ''}">
           <td>${esc(r.tanggal)}</td><td>${esc(r.jam)}</td><td><strong>${esc(r.nama)}</strong></td>
-          <td>${esc(r.posisi)}</td><td>${esc(r.zone)}</td><td>${esc(r.jenis)}</td>
+          <td>${esc(r.posisi)}</td><td>${esc(r.zone)}</td><td><strong>${esc(r.jenis)}</strong></td>
           <td>${esc(r.jadwal || '-')}</td><td>${statusBadge(r.statusKehadiran)}</td><td>${esc(r.terlambatMenit || '0')}</td>
-          <td>${jamKerjaCell(r)}</td>
+          <td>${jamKerjaCell(r)}</td><td>${sesiStatusBadge(r)}</td>
           <td>${esc(r.lokasi)}</td><td>${esc(r.jarak)}</td><td>${esc(r.akurasi)}</td>
+          <td>${r.idLembur ? `<span class="dur-sub">${esc(r.idLembur)}</span>` : '-'}</td>
           <td><a class="link" href="${esc(r.foto)}" target="_blank" rel="noopener">Lihat Foto</a></td>
-        </tr>`).join('') || '<tr><td colspan="14">Tidak ada data.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="16">Tidak ada data.</td></tr>';
 
       // 7. Render Tabel Belum Absen Masuk
-      const shownBelum = filteredBelum.slice(0, 200);
+      const shownBelum = filteredBelum.slice(0, 250);
       document.getElementById('tbodyBelum').innerHTML = shownBelum.map(s => `
         <tr>
           <td><strong>${esc(s.nama)}</strong></td><td>${esc(s.posisi)}</td>
           <td>${esc(s.cabang)}</td><td>${esc(s.zone)}</td><td>${esc(s.lokasi.join(' | '))}</td>
         </tr>`).join('') || '<tr><td colspan="5">Semua karyawan sudah absen masuk pada rentang tanggal ini.</td></tr>';
 
-      // 8. Render Tabel Rekap Jam Mingguan
-      const shownRekap = filteredWeekly.slice(0, 300);
+      // 8. Render Tabel Rekap Mingguan / Bulanan
+      const shownRekap = filteredRekap.slice(0, 350);
       document.getElementById('tbodyRekap').innerHTML = shownRekap.map(w => {
-        const selisih = w.totalMenit - minMinutes;
+        const selisih = w.totalMenit - tCfg.targetMinutes;
         const isShort = selisih < 0;
-        const periode = `${formatDateID(w.weekStart)} – ${formatDateID(w.weekEnd)}`;
         const selisihHtml = isShort
           ? `<span class="deficit">-${esc(formatDurasi(selisih))}</span>`
           : `<span class="surplus">+${esc(formatDurasi(selisih))}</span>`;
         const statusHtml = isShort
           ? `<span class="pill short">KURANG JAM</span>`
           : `<span class="pill ontime">MEMENUHI</span>`;
-        const noteOngoing = w.isOngoing ? `<div class="dur-sub">Minggu berjalan</div>` : '';
+        const noteOngoing = w.isOngoing ? `<div class="dur-sub">Periode berjalan</div>` : '';
         return `
           <tr class="${isShort ? 'row-short' : ''}">
-            <td>${esc(periode)}${noteOngoing}</td>
+            <td>${esc(w.periodLabel)}${noteOngoing}</td>
             <td><strong>${esc(w.nama)}</strong></td>
             <td>${esc(w.posisi)}</td>
             <td>${esc(w.zone)}</td>
             <td>${w.hariMasuk} hr</td>
             <td>${w.sesiLengkap}</td>
             <td>${w.belumPulang > 0 ? `<span class="pill other">${w.belumPulang}</span>` : '0'}</td>
+            <td>${w.tidakAbsenPulang > 0 ? `<span class="pill late">${w.tidakAbsenPulang}</span>` : '0'}</td>
+            <td>${esc(formatDurasi(w.regMenit))}</td>
+            <td>${w.lemburMenit > 0 ? `<strong>${esc(formatDurasi(w.lemburMenit))}</strong>` : '0j 0m'}</td>
             <td><strong>${esc(formatDurasi(w.totalMenit))}</strong> <span class="dur-sub">(${esc(formatJamDesimal(w.totalMenit))} j)</span></td>
             <td>${selisihHtml}</td>
             <td>${statusHtml}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="10">Tidak ada data rekap jam mingguan pada filter ini.</td></tr>`;
+      }).join('') || `<tr><td colspan="13">Tidak ada data rekap pada filter ini.</td></tr>`;
 
-      updateAlertUI(minHours, minMinutes, includeZero, showPopupAlert === true);
-      updateNote();
+      // 9. Render Tabel Approval Lembur
+      document.getElementById('tbodyLembur').innerHTML = filteredLembur.map(l => {
+        const st = norm(l.status);
+        let aksiHtml = '-';
+        if (st === 'PENDING') {
+          aksiHtml = `
+            <button class="btn btn-ok btn-sm" data-action="approve" data-id="${esc(l.idRequest)}" data-nama="${esc(l.nama)}">Approve</button>
+            <button class="btn btn-danger btn-sm" data-action="reject" data-id="${esc(l.idRequest)}" data-nama="${esc(l.nama)}">Tolak</button>
+          `;
+        } else if (st === 'APPROVED') {
+          aksiHtml = `<button class="btn btn-danger btn-sm" data-action="reject" data-id="${esc(l.idRequest)}" data-nama="${esc(l.nama)}">Batalkan</button>`;
+        }
+        const prosesInfo = l.diprosesOleh
+          ? `<div>${esc(l.diprosesOleh)}</div>${l.catatanAdmin ? `<div class="dur-sub">${esc(l.catatanAdmin)}</div>` : ''}`
+          : '-';
+        return `
+          <tr>
+            <td><strong>${esc(l.tanggal)}</strong></td>
+            <td>${esc(l.timestampRequest)}</td>
+            <td><strong>${esc(l.nama)}</strong></td>
+            <td>${esc(l.posisi)}</td>
+            <td>${esc(l.zone)}</td>
+            <td>${esc(l.sumber || 'KARYAWAN')}</td>
+            <td style="white-space:normal;min-width:180px;max-width:280px;">${esc(l.alasan)}</td>
+            <td>${lemburStatusBadge(l.status)}</td>
+            <td>${esc(l.jamMulaiLembur || '-')}</td>
+            <td>${esc(l.jamSelesaiLembur || '-')}</td>
+            <td>${prosesInfo}</td>
+            <td>${aksiHtml}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="12">Belum ada data pengajuan atau approval lembur.</td></tr>';
+
+      updateAlertUI(tCfg, includeZero, showPopupAlert === true);
+      updateNote(tCfg);
     }
 
-    function updateAlertUI(minHours, minMinutes, includeZero, openModal) {
+    // Event delegation tombol Approve / Reject lembur
+    document.getElementById('tbodyLembur').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const idRequest = btn.dataset.id;
+      const nama = btn.dataset.nama;
+      const keputusan = action === 'approve' ? 'APPROVED' : 'REJECTED';
+      const promptLabel = keputusan === 'APPROVED'
+        ? `Setujui lembur untuk ${nama}?\nCatatan admin (opsional):`
+        : `Tolak / batalkan lembur untuk ${nama}?\nAlasan admin (opsional):`;
+      const catatan = prompt(promptLabel, '');
+      if (catatan === null) return;
+
+      btn.disabled = true;
+      try {
+        const res = await apiPost({ action: 'approveLembur', token, idRequest, keputusan, catatanAdmin: catatan });
+        if (!res.ok) {
+          alert(res.error || 'Gagal memproses approval lembur.');
+          if (res.unauthorized) { sessionStorage.removeItem('ADMIN_TOKEN'); token = ''; showLogin(); }
+        } else {
+          alert(res.message);
+          loadDashboard(false, true);
+        }
+      } catch (err) {
+        alert('Koneksi terputus saat memproses approval.');
+      }
+      btn.disabled = false;
+    });
+
+    function populateModalSDM() {
+      const q = norm(document.getElementById('mLmbFilter').value);
+      const sel = document.getElementById('mLmbNama');
+      const prev = sel.value;
+      const list = allSDM.filter(s => !q || norm(s.nama).includes(q) || norm(s.zone).includes(q));
+      sel.innerHTML = list.map(s =>
+        `<option value="${esc(s.nama)}">${esc(s.nama)} (${esc(s.posisi)} • ${esc(s.zone)})</option>`
+      ).join('') || '<option value="">Tidak ditemukan</option>';
+      if (prev && list.some(s => s.nama === prev)) sel.value = prev;
+    }
+    document.getElementById('mLmbFilter').addEventListener('input', populateModalSDM);
+
+    function bukaModalTambahLembur() {
+      document.getElementById('mLmbTanggal').value = today;
+      document.getElementById('mLmbAlasan').value = '';
+      document.getElementById('mLmbCatatan').value = '';
+      document.getElementById('mLmbFilter').value = '';
+      document.getElementById('mLmbErr').textContent = '';
+      populateModalSDM();
+      document.getElementById('addLemburModal').classList.remove('hide');
+    }
+    function tutupModalTambahLembur() {
+      document.getElementById('addLemburModal').classList.add('hide');
+    }
+
+    async function simpanTambahLembur() {
+      const nama = document.getElementById('mLmbNama').value;
+      const tanggal = document.getElementById('mLmbTanggal').value;
+      const alasan = document.getElementById('mLmbAlasan').value.trim();
+      const catatanAdmin = document.getElementById('mLmbCatatan').value.trim();
+      const errEl = document.getElementById('mLmbErr');
+      if (!nama || !tanggal) { errEl.textContent = 'Nama dan tanggal wajib diisi.'; return; }
+
+      const btn = document.getElementById('btnSimpanLmb');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await apiPost({ action: 'adminAddLembur', token, nama, tanggal, alasan, catatanAdmin });
+        if (!res.ok) {
+          errEl.textContent = res.error || 'Gagal menyimpan approval lembur.';
+        } else {
+          tutupModalTambahLembur();
+          alert(res.message);
+          loadDashboard(false, true);
+        }
+      } catch (e) {
+        errEl.textContent = 'Gagal terhubung ke server.';
+      }
+      btn.disabled = false;
+      btn.textContent = 'Simpan & Approve';
+    }
+
+    function updateAlertUI(tCfg, includeZero, openModal) {
       const banner = document.getElementById('alertBanner');
-      if (shortWeeklyAll.length === 0) {
+      if (shortRekapAll.length === 0) {
         banner.classList.add('hide');
         return;
       }
 
-      const contoh = shortWeeklyAll.slice(0, 5)
+      const contoh = shortRekapAll.slice(0, 5)
         .map(w => `${w.nama} (${formatDurasi(w.totalMenit)})`)
         .join(', ');
-      const sisa = shortWeeklyAll.length > 5 ? `, dan ${shortWeeklyAll.length - 5} lainnya` : '';
-      const hasOngoing = shortWeeklyAll.some(w => w.isOngoing);
+      const sisa = shortRekapAll.length > 5 ? `, dan ${shortRekapAll.length - 5} lainnya` : '';
+      const hasOngoing = shortRekapAll.some(w => w.isOngoing);
+      const unitTxt = tCfg.mode === 'bulanan' ? `jam/bulan (${tCfg.baseHours}j × ${tCfg.multiplierText})` : 'jam/minggu';
       const cakupan = includeZero ? 'termasuk karyawan tanpa log (0 jam)' : 'dari karyawan yang memiliki log absensi';
 
       document.getElementById('alertTitle').textContent =
-        `Alert: ${shortWeeklyAll.length} data karyawan memiliki jam kerja kurang dari ${minHours} jam/minggu!`;
+        `Alert: ${shortRekapAll.length} data karyawan memiliki jam kerja kurang dari ${tCfg.targetHours} ${unitTxt}!`;
       document.getElementById('alertBody').innerHTML =
-        `<small>${esc(contoh + sisa)} — ${esc(cakupan)}.${hasOngoing ? ' (Catatan: sebagian minggu yang diperiksa masih berjalan.)' : ''}</small>`;
+        `<small>${esc(contoh + sisa)} — ${esc(cakupan)}.${hasOngoing ? ' (Catatan: sebagian periode masih berjalan.)' : ''}</small>`;
       banner.classList.remove('hide');
 
       if (openModal) {
         document.getElementById('modalTitle').textContent =
-          `Peringatan: Jam Kerja < ${minHours} Jam/Minggu`;
+          `Peringatan: Jam Kerja < ${tCfg.targetHours} Jam/${tCfg.mode === 'bulanan' ? 'Bulan' : 'Minggu'}`;
         document.getElementById('modalSub').textContent =
-          `Ditemukan ${shortWeeklyAll.length} catatan karyawan (${cakupan}) yang belum mencapai minimal ${minHours} jam pada minggu yang dicakup filter.` +
-          (hasOngoing ? ' Catatan: periode minggu yang masih berjalan dihitung dari log sementara sampai hari ini.' : '');
+          `Ditemukan ${shortRekapAll.length} catatan karyawan (${cakupan}) yang belum mencapai target ${tCfg.targetHours} jam (${tCfg.pillText}).`;
 
-        const previewRows = shortWeeklyAll.slice(0, 30);
+        const previewRows = shortRekapAll.slice(0, 30);
         document.getElementById('modalListBody').innerHTML = previewRows.map(w => {
-          const kurang = minMinutes - w.totalMenit;
+          const kurang = tCfg.targetMinutes - w.totalMenit;
           const catParts = [];
-          if (w.belumPulang > 0) catParts.push(`${w.belumPulang} sesi belum pulang`);
+          if (w.tidakAbsenPulang > 0) catParts.push(`${w.tidakAbsenPulang}x tidak absen pulang (>18j)`);
+          if (w.belumPulang > 0) catParts.push(`${w.belumPulang} sesi aktif`);
           if (w.tanpaMasuk > 0) catParts.push(`${w.tanpaMasuk} pulang tanpa masuk`);
           if (w.hariMasuk === 0) catParts.push('Belum ada log');
-          const cat = catParts.length ? catParts.join(', ') : (w.isOngoing ? 'Minggu berjalan' : '-');
+          const cat = catParts.length ? catParts.join(', ') : (w.isOngoing ? 'Periode berjalan' : '-');
           return `
             <tr>
-              <td>${esc(formatDateID(w.weekStart))} – ${esc(formatDateID(w.weekEnd))}</td>
+              <td>${esc(w.periodLabel)}</td>
               <td><strong>${esc(w.nama)}</strong></td>
               <td>${esc(formatDurasi(w.totalMenit))}</td>
               <td class="deficit">-${esc(formatDurasi(kurang))}</td>
               <td>${esc(cat)}</td>
             </tr>`;
-        }).join('') + (shortWeeklyAll.length > 30
-          ? `<tr><td colspan="5" style="color:var(--muted);">...dan ${shortWeeklyAll.length - 30} data lainnya. Klik "Lihat Rekap Mingguan" untuk daftar lengkap.</td></tr>`
+        }).join('') + (shortRekapAll.length > 30
+          ? `<tr><td colspan="5" style="color:var(--muted);">...dan ${shortRekapAll.length - 30} data lainnya. Klik "Lihat Rekap" untuk daftar lengkap.</td></tr>`
           : '');
 
         document.getElementById('alertModal').classList.remove('hide');
       }
     }
 
-    function tutupAlertModal() {
-      document.getElementById('alertModal').classList.add('hide');
-    }
+    function tutupAlertModal() { document.getElementById('alertModal').classList.add('hide'); }
 
     function bukaRekapKurang() {
       document.getElementById('fOnlyShort').checked = true;
@@ -860,27 +1486,30 @@
 
     function switchTab(t) {
       activeTab = t;
-      document.getElementById('tabLog').classList.toggle('active', t === 'log');
-      document.getElementById('tabBelum').classList.toggle('active', t === 'belum');
-      document.getElementById('tabRekap').classList.toggle('active', t === 'rekap');
-      document.getElementById('panelLog').classList.toggle('hide', t !== 'log');
-      document.getElementById('panelBelum').classList.toggle('hide', t !== 'belum');
-      document.getElementById('panelRekap').classList.toggle('hide', t !== 'rekap');
+      ['log','belum','rekap','lembur'].forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById('tab' + cap).classList.toggle('active', t === k);
+        document.getElementById('panel' + cap).classList.toggle('hide', t !== k);
+      });
       document.getElementById('rekapControls').classList.toggle('hide', t !== 'rekap');
-      updateNote();
+      document.getElementById('lemburControls').classList.toggle('hide', t !== 'lembur');
+      updateNote(getTargetConfig());
     }
 
-    function updateNote() {
+    function updateNote(tCfg) {
       const note = document.getElementById('tableNote');
       if (activeTab === 'log') {
-        note.textContent = filteredRows.length > 200
-          ? `Menampilkan 200 dari ${filteredRows.length} baris (klik Download CSV untuk seluruh data). Durasi dihitung dari pasangan Masuk–Pulang (angka CSV hanya diisi di baris Pulang).`
-          : `Menampilkan ${filteredRows.length} baris riwayat absensi. Durasi dihitung dari pasangan Masuk–Pulang.`;
+        note.textContent = `Menampilkan ${Math.min(filteredRows.length, 250)} dari ${filteredRows.length} baris riwayat absensi. Sesi >${MAX_SHIFT_HOURS} jam tanpa approval lembur ditandai TIDAK ABSEN PULANG.`;
       } else if (activeTab === 'belum') {
-        note.textContent = `Menampilkan ${Math.min(filteredBelum.length, 200)} dari ${filteredBelum.length} karyawan yang belum absen masuk.`;
+        note.textContent = `Menampilkan ${Math.min(filteredBelum.length, 250)} dari ${filteredBelum.length} karyawan yang belum absen masuk pada rentang ${activeFrom} s/d ${activeTo}.`;
+      } else if (activeTab === 'rekap') {
+        const pTxt = rekapPeriods.map(p => p.label).join(', ');
+        const rangeInfo = tCfg.mode === 'mingguan'
+          ? `Range: ${formatDateID(document.getElementById('rFrom').value)} – ${formatDateID(document.getElementById('rTo').value)}`
+          : `Bulan: ${formatMonthLabel(document.getElementById('rMonth').value)}`;
+        note.textContent = `Mode ${tCfg.mode === 'bulanan' ? 'Bulanan' : 'Mingguan'} • ${rangeInfo} • ${tCfg.pillText} • Periode: ${pTxt || '-'}. Menampilkan ${Math.min(filteredRekap.length, 350)} dari ${filteredRekap.length} baris rekap.`;
       } else {
-        const wkLabel = targetWeeks.map(w => `${formatDateID(w)}–${formatDateID(addDaysStr(w, 6))}`).join(', ');
-        note.textContent = `Periode minggu dihitung Senin–Minggu: ${wkLabel || '-'}. Menampilkan ${Math.min(filteredWeekly.length, 300)} dari ${filteredWeekly.length} baris rekap.`;
+        note.textContent = `Menampilkan ${filteredLembur.length} pengajuan/approval lembur. Gunakan tab ini untuk Approve/Tolak permintaan karyawan atau tambah approval langsung.`;
       }
     }
 
@@ -889,8 +1518,7 @@
     function downloadCSV() {
       const from = document.getElementById('fFrom').value || 'awal';
       const to = document.getElementById('fTo').value || 'akhir';
-      const minHours = getMinHours();
-      const minMinutes = Math.round(minHours * 60);
+      const tCfg = getTargetConfig();
       let lines = [], filename = '';
 
       if (activeTab === 'log') {
@@ -898,23 +1526,23 @@
         const headers = [
           'TIMESTAMP','TANGGAL','JAM','NAMA','POSISI','CABANG','ZONE_CODE','JENIS',
           'JADWAL_MASUK','STATUS_KEHADIRAN','TERLAMBAT_MENIT',
-          'JAM_KERJA','DURASI_MENIT','JAM_KERJA_DESIMAL','KETERANGAN_SESI',
-          'LOKASI','LAT_USER','LNG_USER','JARAK_M','AKURASI_M','STATUS_RADIUS','LINK_FOTO'
+          'JAM_KERJA','DURASI_REGULER_M','DURASI_LEMBUR_M','TOTAL_DURASI_M','TOTAL_JAM_DESIMAL',
+          'STATUS_SESI','ID_LEMBUR','KETERANGAN','LOKASI','LAT_USER','LNG_USER','JARAK_M','AKURASI_M','STATUS_RADIUS','LINK_FOTO'
         ];
         lines.push(headers.map(csvCell).join(','));
         filteredRows.forEach(r => {
-          const isPulangOk = norm(r.jenis) === 'PULANG' && r._statusSesi === 'SELESAI' && r._durasiMenit !== null;
-          const ket = isPulangOk ? 'Selesai'
-            : (r._statusSesi === 'BELUM_PULANG' ? 'Belum Pulang'
-            : (r._statusSesi === 'TANPA_MASUK' ? 'Tanpa Masuk'
-            : (r._paired ? `Pulang ${r._pairClock}` : '')));
+          const j = norm(r.jenis);
+          const isClosingOk = (j === 'PULANG' || j === 'LEMBUR PULANG') &&
+            (r._statusSesi === 'SELESAI' || r._statusSesi === 'SELESAI_LEMBUR') && r._durasiMenit !== null;
           lines.push([
             r.timestamp, r.tanggal, r.jam, r.nama, r.posisi, r.cabang, r.zone, r.jenis,
             r.jadwal, r.statusKehadiran, r.terlambatMenit,
-            isPulangOk ? formatDurasi(r._durasiMenit) : '',
-            isPulangOk ? r._durasiMenit : '',
-            isPulangOk ? formatJamDesimal(r._durasiMenit) : '',
-            ket,
+            isClosingOk ? formatDurasi(r._durasiMenit) : '',
+            isClosingOk ? r._regMenit : '',
+            isClosingOk ? r._lemburMenit : '',
+            isClosingOk ? r._durasiMenit : '',
+            isClosingOk ? formatJamDesimal(r._durasiMenit) : '',
+            r._statusSesi || '', r.idLembur || '', r.keterangan || '',
             r.lokasi, r.lat, r.lng, r.jarak, r.akurasi, r.status, r.foto
           ].map(csvCell).join(','));
         });
@@ -926,27 +1554,47 @@
           lines.push([s.nama, s.posisi, s.cabang, s.zone, s.lokasi.join(' | ')].map(csvCell).join(','));
         });
         filename = `belum_absen_${from}_sd_${to}.csv`;
-      } else {
-        if (!filteredWeekly.length) return alert('Tidak ada data rekap jam mingguan untuk diunduh.');
+      } else if (activeTab === 'rekap') {
+        if (!filteredRekap.length) return alert('Tidak ada data rekap untuk diunduh.');
         const headers = [
-          'MINGGU_MULAI','MINGGU_AKHIR','NAMA','POSISI','CABANG','ZONE_CODE',
-          'HARI_MASUK','SESI_LENGKAP','BELUM_PULANG','TANPA_MASUK',
-          'TOTAL_MENIT','TOTAL_JAM_FORMAT','TOTAL_JAM_DESIMAL',
+          'MODE','PERIODE','MULAI','AKHIR','NAMA','POSISI','CABANG','ZONE_CODE',
+          'HARI_MASUK','SESI_LENGKAP','AKTIF_BLM_PLG','TIDAK_ABSEN_PULANG_18J','TANPA_MASUK',
+          'MENIT_REGULER','MENIT_LEMBUR','TOTAL_MENIT','TOTAL_JAM_FORMAT','TOTAL_JAM_DESIMAL',
           'TARGET_JAM','SELISIH_MENIT','SELISIH_FORMAT','STATUS'
         ];
         lines.push(headers.map(csvCell).join(','));
-        filteredWeekly.forEach(w => {
-          const selisih = w.totalMenit - minMinutes;
+        filteredRekap.forEach(w => {
+          const selisih = w.totalMenit - tCfg.targetMinutes;
           const st = selisih < 0 ? 'KURANG JAM' : 'MEMENUHI';
           const selFmt = `${selisih < 0 ? '-' : '+'}${formatDurasi(selisih)}`;
           lines.push([
-            w.weekStart, w.weekEnd, w.nama, w.posisi, w.cabang, w.zone,
-            w.hariMasuk, w.sesiLengkap, w.belumPulang, w.tanpaMasuk,
-            w.totalMenit, formatDurasi(w.totalMenit), formatJamDesimal(w.totalMenit),
-            minHours, selisih, selFmt, st
+            tCfg.mode.toUpperCase(), w.periodLabel, w.periodStart, w.periodEnd,
+            w.nama, w.posisi, w.cabang, w.zone,
+            w.hariMasuk, w.sesiLengkap, w.belumPulang, w.tidakAbsenPulang, w.tanpaMasuk,
+            w.regMenit, w.lemburMenit, w.totalMenit, formatDurasi(w.totalMenit), formatJamDesimal(w.totalMenit),
+            tCfg.targetHours, selisih, selFmt, st
           ].map(csvCell).join(','));
         });
-        filename = `rekap_jam_mingguan_${from}_sd_${to}.csv`;
+        const rSpan = tCfg.mode === 'bulanan'
+          ? (document.getElementById('rMonth').value || 'bulan')
+          : `${document.getElementById('rFrom').value || from}_sd_${document.getElementById('rTo').value || to}`;
+        filename = `rekap_jam_${tCfg.mode}_${rSpan}.csv`;
+      } else {
+        if (!filteredLembur.length) return alert('Tidak ada data lembur untuk diunduh.');
+        const headers = [
+          'ID_REQUEST','TGL_LEMBUR','TIMESTAMP_REQUEST','NAMA','POSISI','CABANG','ZONE_CODE',
+          'SUMBER','ALASAN','STATUS','JAM_MULAI_LEMBUR','JAM_SELESAI_LEMBUR',
+          'DIPROSES_OLEH','TIMESTAMP_PROSES','CATATAN_ADMIN'
+        ];
+        lines.push(headers.map(csvCell).join(','));
+        filteredLembur.forEach(l => {
+          lines.push([
+            l.idRequest, l.tanggal, l.timestampRequest, l.nama, l.posisi, l.cabang, l.zone,
+            l.sumber, l.alasan, l.status, l.jamMulaiLembur, l.jamSelesaiLembur,
+            l.diprosesOleh, l.timestampProses, l.catatanAdmin
+          ].map(csvCell).join(','));
+        });
+        filename = `approval_lembur_${today}.csv`;
       }
 
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -958,7 +1606,7 @@
       URL.revokeObjectURL(url);
     }
 
-    if (token) { showDash(); loadDashboard(true); }
+    if (token) { showDash(); loadDashboard(true, false); }
   </script>
 </body>
 </html>
